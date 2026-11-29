@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sending…</title></head><body>
+<script>
+(async function(){
+  var f=new URLSearchParams(location.search).get('f')||'launch-post.png';
+  var r=await fetch(f+'?t='+Date.now()); var buf=await r.arrayBuffer();
+  if(window.opener){ window.opener.postMessage({dosImage:buf,name:f,type:r.headers.get('content-type')},'https://www.facebook.com',[buf]); document.title='SENT'; setTimeout(function(){window.close();},800); }
+  else document.title='NO OPENER';
+})();
+</script></body></html>
