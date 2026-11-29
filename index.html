@@ -443,15 +443,140 @@ footer a:hover{color:#fff}
   </div>
 </footer>
 
-<a class="fab" data-wa="Hi Digital Outlook Studio! I want to grow my business online." aria-label="Chat on WhatsApp"><svg style="color:#fff"><use href="#wa"/></svg></a>
+<button class="fab" id="fab" type="button" aria-label="Chat with us on WhatsApp" aria-expanded="false" aria-controls="wa-panel">
+  <svg class="fab-wa" style="color:#fff"><use href="#wa"/></svg>
+  <svg class="fab-x" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  <span class="fab-dot" aria-hidden="true">1</span>
+</button>
+<div class="fab-hint" id="fab-hint">Need help? Chat with us 👋</div>
+
+<div class="wa-panel" id="wa-panel" role="dialog" aria-label="Chat with Digital Outlook Studio on WhatsApp" hidden>
+  <div class="wp-head">
+    <div class="wp-av"><svg width="34" height="34"><use href="#logo"/></svg><i></i></div>
+    <div class="wp-who"><b>Digital Outlook Studio</b><small>Usually replies instantly</small></div>
+    <button class="wp-close" type="button" aria-label="Close chat">×</button>
+  </div>
+  <div class="wp-body">
+    <div class="wp-bubble">Namaskar! 🙏 Welcome to <b>Digital Outlook Studio</b>.<br>What can we help you with today?<br><span class="bn">কী ভাবে সাহায্য করতে পারি?</span></div>
+    <div class="wp-chips">
+      <button type="button" data-q="Hi! I want a website for my business.">🌐 Website</button>
+      <button type="button" data-q="Hi! I'm interested in Facebook & Instagram ads for my business.">📣 FB / Insta Ads</button>
+      <button type="button" data-q="Hi! I want a WhatsApp bot for my business.">🤖 WhatsApp Bot</button>
+      <button type="button" data-q="Hi! I want my business on Google Maps / Google Business.">📍 Google Maps</button>
+      <button type="button" data-q="Hi! I want to use AI in my business.">✨ AI Tools</button>
+      <button type="button" data-q="Hi! I'd like to know your prices.">💰 Prices</button>
+    </div>
+  </div>
+  <form class="wp-form" id="wp-form">
+    <textarea id="wp-msg" rows="2" maxlength="500" placeholder="Type your message… / এখানে লিখুন…" aria-label="Your message"></textarea>
+    <button type="submit" class="wp-send" aria-label="Send on WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M3.4 20.4l17.4-7.5c.8-.4.8-1.5 0-1.8L3.4 3.6c-.7-.3-1.4.2-1.4.9l0 4.6c0 .5.4.9.9 1l12.1 1.9-12.1 1.9c-.5.1-.9.5-.9 1l0 4.6c0 .7.7 1.2 1.4.9z"/></svg></button>
+  </form>
+  <div class="wp-desk" id="wp-desk" hidden>
+    <div class="wp-desk-row">
+      <div id="wp-qr" class="wp-qr" aria-label="QR code to open WhatsApp chat on your phone"></div>
+      <div class="wp-desk-txt"><b>On a computer?</b><br>Scan with your phone camera to chat on WhatsApp, or open it here:
+        <div class="wp-desk-btns"><a id="wp-web" target="_blank" rel="noopener">WhatsApp Web</a><a id="wp-app">Desktop app</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="wp-foot">Opens WhatsApp · +91 74397 77879</div>
+</div>
+
+<style>
+.fab{border:0;cursor:pointer;padding:0}
+.fab .fab-x{display:none;width:24px;height:24px}
+.fab.open .fab-wa{display:none}.fab.open .fab-x{display:block}.fab.open:after,.fab.open .fab-dot{display:none}
+.fab-dot{position:absolute;top:-2px;right:-2px;background:#ff3b30;color:#fff;font:700 11px/18px Poppins,sans-serif;width:18px;height:18px;border-radius:50%;border:2px solid #fff}
+.fab-hint{position:fixed;right:88px;bottom:30px;z-index:60;background:#fff;color:var(--ink);font-size:13.5px;font-weight:500;padding:9px 14px;border-radius:12px;box-shadow:0 8px 24px rgba(13,21,48,.18);opacity:0;transform:translateX(8px);transition:.3s;pointer-events:none}
+.fab-hint.show{opacity:1;transform:none}
+.wa-panel{position:fixed;right:18px;bottom:90px;z-index:70;width:360px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);display:flex;flex-direction:column;background:#efeae2;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(7,18,51,.35);animation:wpIn .22s ease-out}
+.wa-panel[hidden]{display:none}
+@keyframes wpIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.wp-head{background:#075e54;color:#fff;display:flex;align-items:center;gap:12px;padding:14px 16px}
+.wp-av{position:relative;flex:none}.wp-av i{position:absolute;right:0;bottom:0;width:10px;height:10px;background:#25d366;border:2px solid #075e54;border-radius:50%}
+.wp-who{flex:1;line-height:1.3}.wp-who b{font-size:15px;display:block}.wp-who small{font-size:12px;opacity:.85}
+.wp-close{background:none;border:0;color:#fff;font-size:28px;line-height:1;cursor:pointer;opacity:.85;padding:0 4px}
+.wp-body{padding:16px;overflow:auto;flex:1}
+.wp-bubble{background:#fff;color:#111b21;border-radius:0 12px 12px 12px;padding:10px 13px;font-size:14px;line-height:1.5;box-shadow:0 1px 1px rgba(0,0,0,.08);max-width:92%}
+.wp-bubble .bn{color:#54656f;font-size:14px}
+.wp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wp-chips button{background:#fff;border:1px solid #cfe9dc;color:#075e54;font:500 13px Poppins,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;transition:background .15s}
+.wp-chips button:hover{background:#dcf8c6}
+.wp-form{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;background:#f0f2f5}
+.wp-form textarea{flex:1;resize:none;border:0;border-radius:20px;padding:10px 14px;font:14px Poppins,'Hind Siliguri',sans-serif;outline:none;background:#fff;max-height:110px}
+.wp-send{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#25d366;display:grid;place-items:center;cursor:pointer}
+.wp-send:hover{background:#1ebe5b}
+.wp-desk{background:#fff;border-top:1px solid #e9edef;padding:12px 14px}
+.wp-desk-row{display:flex;gap:12px;align-items:center}
+.wp-qr{flex:none;width:96px;height:96px;background:#fff}
+.wp-qr svg,.wp-qr img{width:96px;height:96px;display:block}
+.wp-desk-txt{font-size:12.5px;color:#54656f;line-height:1.45}.wp-desk-txt b{color:#111b21}
+.wp-desk-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.wp-desk-btns a{font-size:12px;font-weight:600;color:#075e54;border:1px solid #25d366;border-radius:999px;padding:4px 10px;cursor:pointer}
+.wp-desk-btns a:hover{background:#dcf8c6}
+.wp-foot{text-align:center;font-size:11px;color:#667781;padding:6px 0 9px;background:#f0f2f5}
+@media(max-width:480px){.wa-panel{right:12px;bottom:84px}.fab-hint{display:none}}
+</style>
 
 <script>
 (function(){
-  var N='917439777879';
+  var N='917439777879', DEF='Hi Digital Outlook Studio! I want to grow my business online.';
+  var ua=navigator.userAgent||'';
+  var isMobile=/Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua));
+  var enc=encodeURIComponent;
+  function appLink(t){return 'https://api.whatsapp.com/send?phone='+N+'&text='+enc(t);}   // opens WhatsApp app directly on phones
+  function webLink(t){return 'https://web.whatsapp.com/send?phone='+N+'&text='+enc(t);}
+  function deskApp(t){return 'whatsapp://send?phone='+N+'&text='+enc(t);}
+  function waMe(t){return 'https://wa.me/'+N+'?text='+enc(t);}                              // universal link for QR
+
+  var fab=document.getElementById('fab'), panel=document.getElementById('wa-panel'), hint=document.getElementById('fab-hint');
+  var msg=document.getElementById('wp-msg'), desk=document.getElementById('wp-desk');
+  var qrLoaded=false;
+
+  function send(t){
+    t=(t||'').trim()||DEF;
+    try{ if(window.fbq) fbq('track','Contact'); if(window.gtag) gtag('event','whatsapp_click'); }catch(e){}
+    if(isMobile){ window.location.href=appLink(t); }
+    else { window.open(webLink(t),'_blank','noopener'); }
+  }
+  function refreshDesk(){
+    if(isMobile) return;
+    var t=msg.value.trim()||DEF;
+    document.getElementById('wp-web').href=webLink(t);
+    document.getElementById('wp-app').href=deskApp(t);
+    var draw=function(){ var q=qrcode(0,'M'); q.addData(waMe(t)); q.make(); document.getElementById('wp-qr').innerHTML=q.createSvgTag({cellSize:3,margin:2,scalable:true}); };
+    if(window.qrcode) draw();
+    else if(!qrLoaded){ qrLoaded=true; var s=document.createElement('script'); s.src='qr.js'; s.onload=draw; document.head.appendChild(s); }
+  }
+  function open(prefill){
+    panel.hidden=false; fab.classList.add('open'); fab.setAttribute('aria-expanded','true'); hint.classList.remove('show');
+    if(prefill) msg.value=prefill;
+    if(!isMobile){ desk.hidden=false; refreshDesk(); setTimeout(function(){msg.focus();},50); }
+  }
+  function close(){ panel.hidden=true; fab.classList.remove('open'); fab.setAttribute('aria-expanded','false'); }
+
+  fab.addEventListener('click',function(){ panel.hidden?open():close(); });
+  panel.querySelector('.wp-close').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!panel.hidden) close(); });
+  panel.querySelectorAll('[data-q]').forEach(function(b){ b.addEventListener('click',function(){ send(b.getAttribute('data-q')); }); });
+  document.getElementById('wp-form').addEventListener('submit',function(e){ e.preventDefault(); send(msg.value); });
+  msg.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(msg.value); } });
+  var qt; msg.addEventListener('input',function(){ clearTimeout(qt); qt=setTimeout(refreshDesk,300); });
+
+  // Every WhatsApp button on the page: one tap straight into the chat on phones; on computers, open the chat box prefilled.
   document.querySelectorAll('[data-wa]').forEach(function(a){
-    a.href='https://wa.me/'+N+'?text='+encodeURIComponent(a.getAttribute('data-wa'));
-    a.target='_blank';a.rel='noopener';
+    var t=a.getAttribute('data-wa');
+    a.href=isMobile?appLink(t):webLink(t);
+    a.rel='noopener';
+    a.addEventListener('click',function(e){
+      e.preventDefault();
+      if(isMobile){ send(t); } else { open(t); }
+    });
   });
+
+  // Gentle nudge after 6 seconds, once per visit
+  setTimeout(function(){ if(panel.hidden){ hint.classList.add('show'); setTimeout(function(){hint.classList.remove('show');},5000); } },6000);
+
   document.getElementById('yr').textContent=new Date().getFullYear();
 })();
 </script>
