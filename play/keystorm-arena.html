@@ -1,0 +1,985 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Keystorm Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=JetBrains+Mono:wght@500;700;800&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: night-arcade cabinet — one column, menu of challenge cards → full-focus play stage → scorecard */
+:root{
+  --bg:#13102a; --bg2:#1c1740; --panel:#221c4b; --line:#3a3172;
+  --ink:#f2eeff; --mute:#a198cf; --amber:#ffb627; --cyan:#4fe3d2; --red:#ff5a6e; --violet:#8b6cff;
+  --f-display:'Bungee', Impact, 'Arial Black', sans-serif;
+  --f-body:'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-mono:'JetBrains Mono', ui-monospace, Consolas, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(139,108,255,.28), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 20%, rgba(79,227,210,.12), transparent 60%),
+    linear-gradient(var(--bg), var(--bg));
+  background-attachment:fixed;
+  color:var(--ink); font-family:var(--f-body); font-size:15px; line-height:1.5;
+  padding-inline:16px; padding-block:0 40px;
+}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:22px 6px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-size:clamp(2rem,6vw,3.2rem);line-height:1;letter-spacing:.02em;color:var(--ink);
+  text-shadow:0 0 18px rgba(255,182,39,.35)}
+.logo span{color:var(--amber)}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--mute);font-size:13px}
+.ghost:hover{color:var(--ink);border-color:var(--mute)}
+.tagline{color:var(--mute);max-width:60ch;margin:6px 0 18px}
+
+.lifebar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.chipstat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;display:flex;flex-direction:column;min-width:120px}
+.chipstat b{font-family:var(--f-mono);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.chipstat small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+
+.packs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:28px}
+.packs .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin-right:4px}
+.pack{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--mute)}
+.pack[aria-pressed="true"]{background:var(--amber);color:#1b1400;border-color:var(--amber);font-weight:700}
+
+section.block{margin-bottom:34px}
+.ladder-card{width:100%;text-align:left;background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--amber);border-radius:18px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:end;transition:transform .15s,box-shadow .15s}
+.ladder-card:hover{transform:translateY(-3px);box-shadow:0 12px 34px -12px rgba(255,182,39,.5)}
+.ladder-card .lt{font-family:var(--f-display);font-size:1.6rem;line-height:1.1}
+.ladder-card .ls{color:var(--mute);font-size:14px;margin-top:4px}
+.ladder-card .go{background:var(--amber);color:#1b1400;font-weight:700;border-radius:12px;padding:10px 18px;box-shadow:0 5px 0 #b67a00;white-space:nowrap}
+.stairs{grid-column:1 / -1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end}
+.step{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0}
+.step i{display:block;border-radius:6px 6px 2px 2px;background:var(--line)}
+.step.on i{background:linear-gradient(180deg,var(--amber),#d4890a)}
+.step.peak i{background:linear-gradient(180deg,var(--cyan),var(--violet));box-shadow:0 0 14px rgba(79,227,210,.5)}
+.step span{font-size:10px;line-height:1.15;color:var(--mute);text-align:center;overflow-wrap:anywhere}
+.step.on span,.step.peak span{color:var(--ink)}
+@media (max-width:520px){.step span{font-size:8.5px}.ladder-card{grid-template-columns:1fr}}
+.bhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.bhead h2{font-family:var(--f-display);font-weight:400;font-size:1.45rem;margin:0;letter-spacing:.02em}
+.bhead p{margin:0;color:var(--mute);font-size:14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{position:relative;text-align:left;background:linear-gradient(160deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:2px;transition:transform .15s,border-color .15s,box-shadow .15s;min-width:0}
+.card:hover{transform:translateY(-3px);border-color:var(--amber);box-shadow:0 10px 30px -12px rgba(255,182,39,.45)}
+.card .big{font-family:var(--f-display);font-size:1.9rem;line-height:1.05;color:var(--ink);word-break:break-word}
+.card .big small{font-family:var(--f-body);font-size:.85rem;color:var(--mute);margin-left:4px}
+.card .sub{color:var(--ink);font-size:14px}
+.card .pb{margin-top:8px;font-family:var(--f-mono);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.card .lvl{position:absolute;top:10px;right:10px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
+.lvl.l1{color:var(--cyan)} .lvl.l2{color:var(--amber)} .lvl.l3{color:var(--red)} .lvl.l4{color:var(--violet)}
+.fusebar{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.fusebar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--amber))}
+
+.custom{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+.custom label{display:flex;flex-direction:column;gap:5px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.custom select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:14px;text-transform:none;letter-spacing:0}
+.btn{background:var(--amber);color:#1b1400;border:0;border-radius:12px;padding:11px 18px;font-weight:700;font-size:15px;box-shadow:0 6px 0 #b67a00;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b67a00}
+.btn.alt{background:var(--panel);color:var(--ink);box-shadow:0 6px 0 #0c0a1c;border:1px solid var(--line)}
+
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.badge{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;opacity:.5}
+.badge.on{opacity:1;border-color:var(--amber)}
+.badge .medal{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-size:13px;background:var(--line);color:var(--mute)}
+.badge.on .medal{background:radial-gradient(circle at 35% 30%,#ffe29a,var(--amber) 55%,#b67a00);color:#1b1400}
+.badge b{display:block;font-size:14px}
+.badge span{font-size:12px;color:var(--mute)}
+.how{color:var(--mute);font-size:14px;display:grid;gap:6px;max-width:70ch}
+.how kbd{font-family:var(--f-mono);background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;color:var(--ink);font-size:12px}
+
+/* ---------- play ---------- */
+#play{padding-top:16px}
+.hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.hud .mode{font-family:var(--f-display);font-size:14px;color:var(--amber);letter-spacing:.03em}
+.lives{font-size:20px;color:var(--red);letter-spacing:2px;min-height:24px}
+.lives .gone{color:var(--line)}
+.clock{font-family:var(--f-mono);font-weight:800;font-size:clamp(1.8rem,6vw,2.8rem);font-variant-numeric:tabular-nums;text-align:center;line-height:1}
+.clock.warn{color:var(--red);animation:pulse .5s infinite alternate}
+.hud-r{display:flex;justify-content:flex-end;gap:8px}
+.statrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.st{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.st small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.st b{font-family:var(--f-mono);font-size:1.15rem;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.st.mult b{color:var(--amber)}
+.progress{position:relative;height:22px;background:var(--bg2);border:1px solid var(--line);border-radius:999px;margin-top:10px;overflow:hidden}
+.progress i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .2s}
+.progress span{position:relative;display:block;text-align:center;font-family:var(--f-mono);font-size:12px;line-height:20px;font-variant-numeric:tabular-nums}
+
+.stage{position:relative;margin-top:14px;background:radial-gradient(ellipse at 50% 0%,rgba(139,108,255,.18),transparent 70%),var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px 16px 22px;min-height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.stage.frozen{border-color:var(--cyan);box-shadow:inset 0 0 60px rgba(79,227,210,.25)}
+.stage.shake{animation:shake .35s}
+.stage.fire{border-color:var(--amber);box-shadow:inset 0 0 50px rgba(255,182,39,.18)}
+.fuse{width:min(520px,100%);display:flex;align-items:center;gap:12px}
+.fuse .track{flex:1;height:10px;background:var(--panel);border-radius:5px;position:relative}
+.fuse .burn{position:absolute;inset:0 auto 0 0;border-radius:5px;background:linear-gradient(90deg,var(--cyan),var(--amber))}
+.fuse .burn::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px var(--amber),0 0 22px 8px rgba(255,90,110,.6)}
+.fuse.hot .burn{background:linear-gradient(90deg,var(--red),var(--amber))}
+.fuse .secs{font-family:var(--f-mono);font-weight:800;font-size:1.4rem;min-width:4.2ch;text-align:right;font-variant-numeric:tabular-nums}
+.fuse.hot .secs{color:var(--red)}
+.power{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:3px 10px;border-radius:999px;font-weight:700;min-height:22px}
+.power.gold{background:var(--amber);color:#1b1400}
+.power.freeze{background:var(--cyan);color:#06221f}
+.power.heart{background:var(--red);color:#2a0710}
+.word{font-family:var(--f-mono);font-weight:800;letter-spacing:.02em;line-height:1.1;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.word span{color:var(--mute);transition:color .05s}
+.word span.ok{color:var(--cyan)}
+.word span.bad{color:var(--red);text-decoration:underline;text-decoration-thickness:3px}
+.word span.cur{color:var(--ink);border-bottom:4px solid var(--amber);animation:blink 1s infinite}
+.word span.extra{color:var(--red);opacity:.8}
+.word.gold span{color:#ffd77a} .word.gold span.ok{color:var(--amber)}
+.word.pop{animation:wpop .18s ease-out}
+.queue{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-family:var(--f-mono);color:var(--mute);font-size:1rem;opacity:.75}
+.queue span:nth-child(2){opacity:.6}.queue span:nth-child(3){opacity:.35}
+.float{position:absolute;font-family:var(--f-display);color:var(--amber);pointer-events:none;animation:floatup .9s ease-out forwards;font-size:1.3rem;white-space:nowrap}
+.banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-family:var(--f-display);font-size:clamp(.9rem,4vw,1.3rem);color:var(--amber);pointer-events:none;white-space:nowrap;animation:bannerin 1.3s ease-out forwards;text-shadow:0 0 14px rgba(255,182,39,.6)}
+.banner.cyan{color:var(--cyan);text-shadow:0 0 14px rgba(79,227,210,.6)}
+.banner.red{color:var(--red);text-shadow:0 0 14px rgba(255,90,110,.6)}
+#typebox{display:block;width:min(520px,100%);margin:16px auto 0;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-family:var(--f-mono);font-size:1.4rem;text-align:center;outline:none;transition:border-color .1s}
+#typebox:focus{border-color:var(--amber)}
+#typebox.err{border-color:var(--red)}
+.hint{text-align:center;color:var(--mute);font-size:12px;margin-top:10px}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,8,24,.78);backdrop-filter:blur(4px);display:grid;place-items:center;z-index:20;padding:16px}
+.count{font-family:var(--f-display);font-size:clamp(5rem,22vw,11rem);color:var(--amber);text-shadow:0 0 40px rgba(255,182,39,.6)}
+.count.go{color:var(--cyan)}
+.count.anim{animation:countin .8s ease-out}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:24px;max-width:420px;width:100%;text-align:center;display:grid;gap:14px}
+.modal h3{font-family:var(--f-display);font-weight:400;font-size:1.8rem;margin:0}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ---------- results ---------- */
+#results{padding-top:24px}
+.res-head{text-align:center;display:grid;gap:6px;justify-items:center}
+.res-head .verdict{font-family:var(--f-display);font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.1;text-wrap:balance}
+.res-head .verdict.win{color:var(--cyan)} .res-head .verdict.lose{color:var(--red)}
+.res-head p{margin:0;color:var(--mute)}
+.rank{margin-top:10px;display:inline-flex;flex-direction:column;align-items:center;background:var(--panel);border:1px solid var(--amber);border-radius:16px;padding:12px 26px}
+.rank small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.rank b{font-family:var(--f-display);font-size:1.6rem;color:var(--amber)}
+.stars{font-size:1.8rem;letter-spacing:6px;color:var(--line)}
+.stars .on{color:var(--amber)}
+.resgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:22px}
+.rstat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rstat small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.rstat b{font-family:var(--f-mono);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.rstat .nb{display:inline-block;margin-left:6px;font-family:var(--f-body);font-size:10px;font-weight:700;letter-spacing:.08em;background:var(--amber);color:#1b1400;padding:1px 6px;border-radius:999px;vertical-align:middle}
+.chartbox{margin-top:16px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.chartbox h4,.missbox h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500}
+#chart{width:100%;height:170px;display:block}
+.missbox{margin-top:16px}
+.misses{display:flex;flex-wrap:wrap;gap:8px}
+.misses span{font-family:var(--f-mono);background:var(--bg2);border:1px solid var(--red);color:var(--red);border-radius:8px;padding:3px 9px;font-size:14px}
+.res-actions{display:flex;gap:14px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+#toasts{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:30;max-width:calc(100% - 32px)}
+.toast{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:10px 14px;font-size:14px;animation:toastin .3s ease-out;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.toast b{color:var(--amber);font-family:var(--f-display);font-weight:400;display:block;font-size:12px;letter-spacing:.05em}
+
+@keyframes pulse{to{opacity:.55}}
+@keyframes blink{50%{border-bottom-color:transparent}}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes wpop{from{transform:scale(.85);opacity:.3}to{transform:scale(1);opacity:1}}
+@keyframes floatup{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-70px);opacity:0}}
+@keyframes bannerin{0%{transform:translateX(-50%) scale(.6);opacity:0}15%{transform:translateX(-50%) scale(1.1);opacity:1}70%{opacity:1}100%{transform:translateX(-50%) translateY(-14px);opacity:0}}
+@keyframes countin{from{transform:scale(1.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes toastin{from{transform:translateY(20px);opacity:0}}
+
+@media (max-width:640px){
+  .statrow{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .statrow .st:nth-child(3),.statrow .st:nth-child(4){display:none}
+  .hud{grid-template-columns:1fr auto}
+  .hud .clock{grid-column:1 / -1;grid-row:2}
+  .stage{min-height:240px;padding-top:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+}
+</style>
+
+<div class="wrap">
+  <!-- ================= MENU ================= -->
+  <section id="menu">
+    <header class="top">
+      <div class="logo">KEY<span>STORM</span></div>
+      <button class="ghost" id="muteBtn" type="button">Sound: on</button>
+    </header>
+    <p class="tagline">Words drop in. Type each one before its clock runs out. Every perfect word builds your combo, and the combo multiplies your score.</p>
+
+    <div class="lifebar" id="lifebar"></div>
+
+    <div class="packs" id="packs"><span class="lbl">Word pack</span></div>
+
+    <section class="block">
+      <div class="bhead"><h2>Typing Test</h2><p>Start here. Eight stages of 10 words, from very easy to extreme. Words get longer and the clock gets shorter at every stage.</p></div>
+      <button class="ladder-card" id="ladderCard" type="button"></button>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>Sprint</h2><p>Hit the word target before the big clock hits zero.</p></div>
+      <div class="grid" id="gSprint"></div>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>Word Bomb</h2><p>Each word has its own fuse. Let it burn out and you lose a life. Three lives.</p></div>
+      <div class="grid" id="gBomb"></div>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>Marathon</h2><p>Huge targets, five lives, and fuses that get shorter as you level up.</p></div>
+      <div class="grid" id="gMara"></div>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>Custom</h2><p>Build your own challenge.</p></div>
+      <form class="custom" id="customForm">
+        <label for="cTarget">Words to type
+          <select id="cTarget"></select></label>
+        <label for="cTotal">Total time
+          <select id="cTotal"></select></label>
+        <label for="cPer">Time per word
+          <select id="cPer"></select></label>
+        <label for="cLives">Lives
+          <select id="cLives"></select></label>
+        <button class="btn" type="submit">Start custom</button>
+      </form>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>Achievements</h2><p id="achCount"></p></div>
+      <div class="ach" id="ach"></div>
+    </section>
+
+    <section class="block">
+      <div class="bhead"><h2>How to play</h2></div>
+      <div class="how">
+        <div>Type the big word in the box. It submits by itself the moment it is correct. No need to press space.</div>
+        <div>A word typed with zero mistakes is <b>perfect</b>. Perfect words build your combo: every 5 in a row adds ×1 to your multiplier, up to ×6.</div>
+        <div>Faster words score more. Watch for <b style="color:var(--amber)">GOLD</b> words (triple points), <b style="color:var(--cyan)">FREEZE</b> words (all clocks stop for 3 seconds) and <b style="color:var(--red)">+LIFE</b> words.</div>
+        <div><kbd>Esc</kbd> pauses. On the results screen <kbd>Enter</kbd> plays again.</div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ================= PLAY ================= -->
+  <section id="play" hidden>
+    <div class="hud">
+      <div><div class="mode" id="hMode">Sprint</div><div class="lives" id="hLives"></div></div>
+      <div class="clock" id="hClock">00:00.0</div>
+      <div class="hud-r"><button class="ghost" id="pauseBtn" type="button">Pause</button></div>
+    </div>
+    <div class="statrow">
+      <div class="st"><small>Score</small><b id="hScore">0</b></div>
+      <div class="st"><small>WPM</small><b id="hWpm">0</b></div>
+      <div class="st mult"><small>Combo</small><b id="hMult">×1</b></div>
+      <div class="st"><small>Accuracy</small><b id="hAcc">100%</b></div>
+      <div class="st"><small>Stage</small><b id="hLvl">Very Easy</b></div>
+    </div>
+    <div class="progress"><i id="hProg"></i><span id="hDone">0 / 0 words</span></div>
+
+    <div class="stage" id="stage">
+      <div class="fuse" id="fuse"><div class="track"><div class="burn" id="burn"></div></div><div class="secs" id="wLeft">0.0s</div></div>
+      <div class="power" id="power"></div>
+      <div class="word" id="word"></div>
+      <div class="queue" id="queue"></div>
+    </div>
+    <input id="typebox" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type the word here" aria-label="Type the word">
+    <div class="hint">Words submit automatically when correct · Esc to pause</div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="results" hidden>
+    <div class="res-head">
+      <div class="verdict" id="rVerdict"></div>
+      <p id="rSub"></p>
+      <div class="rank"><small>Your speed class</small><b id="rRank"></b></div>
+      <div class="stars" id="rStars"></div>
+    </div>
+    <div class="stairs" id="rStairs" style="max-width:640px;margin:20px auto 0"></div>
+    <div class="resgrid" id="rGrid"></div>
+    <div class="chartbox"><h4>Speed over the run (WPM, 6-second rolling)</h4><canvas id="chart"></canvas></div>
+    <div class="missbox" id="missBox"><h4>Words that beat you, practise these</h4><div class="misses" id="rMiss"></div></div>
+    <div class="res-actions">
+      <button class="btn" id="againBtn" type="button">Play again (Enter)</button>
+      <button class="btn alt" id="menuBtn" type="button">Choose another mode</button>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="countOv" hidden><div class="count" id="countNum">3</div></div>
+<div class="overlay" id="pauseOv" hidden>
+  <div class="modal">
+    <h3>Paused</h3>
+    <p style="margin:0;color:var(--mute)">All clocks are stopped.</p>
+    <div class="row"><button class="btn" id="resumeBtn" type="button">Resume</button><button class="btn alt" id="quitBtn" type="button">Quit to menu</button></div>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+<div id="toasts"></div>
+
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('ks_'+k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('ks_'+k, JSON.stringify(v)); }catch(e){} }
+};
+const fmt = n => n === Infinity ? '∞' : Math.round(n).toLocaleString('en-IN');
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+
+/* ================= WORD PACKS ================= */
+const RAW = {
+easy:"the and for you are was can his one all any but her she how man new now old see two way who boy did its let put say too use cat dog sun run big red hot cup box fun car bus sky top win yes map pen ink key day eye arm leg ear egg ice job joy kid lip mix net owl pay rat sea tea van web zip art bag bed bee bit cow cry dry fan fix fly gas gym hat jam kit lab log mud nut oak pan pie pot rug saw sip tap toy wet wow back ball bell bird blue boat book cake call care city cold cook cool corn dark desk door down draw drop duck easy face fact fall farm fast fish five food foot fork free frog game gift girl gold good hand head help hero hill home hope idea jump keep king kite lake lamp land leaf lion long love luck milk mind moon nest nice note open page park play rain rice ring road rock rose safe sand ship shoe shop sing slow snow song star step tall tree true wave wind wolf word work yard zero time life year week team town tiny gray pink blow grow glad bold calm deep fair fine full half hard high just kind last late left less main many more most much near next only over real same soon sure that then they this very well when what wide will wise with your",
+medium:"about above actor after again agree alarm album alert alive angle apple arena argue arrow asset audio basic beach begin below bench blend blind block board bonus brain brave bread brick bring brown brush build cabin candy chain chair chalk charm chart chase cheap check chess chief child clean clear clock cloud coach coast color count court cover craft crane crazy cream crowd crown dance dream dress drink drive eagle early earth eight empty enjoy enter equal event exact extra faith false fancy field final flame flash float floor focus force frame fresh fruit giant glass globe grace grape grass great green group guard guess guide happy heart heavy honey horse hotel house human humor image input jelly juice knife laser laugh layer lemon level light limit lucky lunch magic major mango match medal metal model money month motor mouse movie music nerve night noble north ocean offer orbit order other paint panel paper party peace pearl phone piano pilot pixel place plane plant plate point power press price pride prize proud pulse queen quick quiet radio raise range rapid reach ready river robot round royal salad scale scene score sense seven shade shake shape share sharp shelf shine shirt short skill sleep smart smile smoke snake solid sound south space spark speed spice spoon sport squad stack stage stamp steam stone storm story sugar sunny super sweet swift table taste teach thank theme thick thumb tiger timer toast token tooth touch tower track trade train treat trend trick truck trust truth uncle under unity upper urban value video vital voice water whale wheat wheel white world worth young zebra planet garden jacket kettle ladder magnet market member method middle minute modern monkey napkin native nature number object office orange parade parrot pencil people pepper person pickle pillow pirate pocket puzzle rabbit random rescue rhythm saddle salmon school screen secret shadow silver simple singer sister spider spirit spring square stream street strong summer sunset switch symbol target temple ticket timber tomato travel turtle velvet violin wallet window winter wizard yellow mirror rocket balance blanket cabinet captain caravan cartoon chicken climate compass concert crystal cushion dolphin dynamic element evening factory fantasy feather fiction freedom gallery general giraffe harvest history holiday horizon journey kitchen lantern leopard library machine mission morning mystery network package painter passion pattern penguin perfect picture plastic popcorn pyramid quarter rainbow rooster science shelter society speaker station student sunrise teacher thunder tornado traffic trumpet unicorn uniform victory village volcano weather whisper",
+hard:"absolute abundant accurate adventure algorithm alligator ambitious anonymous apartment architect astronaut atmosphere authentic avalanche beautiful blueberry boulevard brilliant butterfly calculator calendar campaign carnival celebrate challenge character chocolate classroom committee community companion confident courageous crocodile curiosity dangerous delicious democracy dictionary dinosaur discovery education electric elephant elevator emergency encourage engineer enormous equipment essential excellent excitement experience explosion fantastic favourite fireworks flamingo fortunate furniture generation geography gratitude guarantee happiness helicopter hurricane identical imagination important incredible independent influence ingredient innocent instrument intelligent interesting invisible jellyfish kangaroo knowledge landscape lighthouse magnificent marathon marvelous mechanism melancholy microphone millionaire miraculous mosquito motorcycle mountain mysterious necessary neighbour nightingale nostalgia notebook objective observatory operation opportunity orchestra ordinary paradise parachute particular passenger performance permanent personality perspective photograph playground porcupine possibility potential precious president principle procedure professor quarantine questionnaire realistic recommend rectangle refrigerator relationship remarkable restaurant revolution sandwich satellite scientist screwdriver signature skeleton snowflake spaghetti spectacular strawberry submarine successful supermarket surprising technology telescope temperature thousand thunderstorm tournament tremendous umbrella understand universe vegetable waterfall wonderful xylophone yesterday zeppelin",
+banking:"account balance cheque deposit withdraw ledger interest mortgage collateral guarantor nominee passbook overdraft loan credit debit branch cashier teller audit compliance circular reserve repo inflation currency rupee banknote vault locker treasury remittance transfer NEFT RTGS IMPS UPI KYC voucher scroll clearing settlement subsidy sanction disbursal recovery default NPA provision capital equity dividend asset liability margin tenure EMI principal instalment pension annuity insurance premium savings current fixed recurring maturity renewal penalty charges signature specimen dormant inoperative statement draft mandate fraud vigilance inspection hypothecation pledge lien solvency liquidity forex chest",
+bangla:"rosogolla sandesh mishti doi luchi alur dom kosha mangsho biryani phuchka jhalmuri telebhaja shingara ilish bhapa chingri malaikari shorshe posto bhaat dal begun bhaja durga pujo pandal dhaak dhunuchi shiuli kash phool sindoor khela anjali bhog prasad kumartuli howrah hooghly ganga tram adda cha rabindra sangeet baul ektara kolkata victoria maidan esplanade gariahat shyambazar boishakh nobo borsho rickshaw bhalobasha bondhu shubho bijoya mela pithe patishapta nolen gur machh golpo para boudi dada didi mashi kakima"
+};
+RAW.tiny = "go up we me be do he it in is no of on or so to us my by an at am as if ox hi ok";
+RAW.xlong = "extraordinary congratulations responsibility international environmental communication entertainment understanding accomplishment approximately characteristic transportation encyclopedia manufacturing investigation consciousness determination unforgettable photographer neighbourhood championship collaboration electricity imaginative instruction intermediate mathematical metropolitan organisation outstanding particularly professional qualification significant spokesperson subscription sympathetic thoughtfulness traditional unbelievable unexpectedly vocabulary";
+const PACKS = {};
+for (const k in RAW) PACKS[k] = [...new Set(RAW[k].split(/\s+/).filter(Boolean))];
+PACKS.all = [...new Set([].concat(PACKS.tiny, PACKS.easy, PACKS.medium, PACKS.hard, PACKS.xlong))];
+
+/* 8 difficulty stages: word length grows, time per word shrinks (time = base + letters / speed) */
+const TIERS = [
+  {name:'Very Easy',      min:2,  max:3,  base:3.0, cps:1.2},
+  {name:'Easy',           min:3,  max:4,  base:2.6, cps:1.6},
+  {name:'Medium',         min:4,  max:5,  base:2.2, cps:2.0},
+  {name:'Very Medium',    min:5,  max:6,  base:1.8, cps:2.5},
+  {name:'Extreme Medium', min:6,  max:7,  base:1.5, cps:3.1},
+  {name:'Hard',           min:7,  max:9,  base:1.1, cps:4.0},
+  {name:'Very Hard',      min:9,  max:11, base:0.8, cps:5.0},
+  {name:'Extreme',        min:11, max:40, base:0.5, cps:6.5}
+];
+const STAGE_WORDS = 10;
+const tierOf = level => TIERS[Math.min(TIERS.length, level) - 1];
+const bucketCache = {};
+function bucket(packId, ti){
+  const key = packId + ti;
+  if (bucketCache[key]) return bucketCache[key];
+  const src = PACKS[packId], t = TIERS[ti];
+  let lo = t.min, hi = t.max, out = [];
+  for (let w = 0; w < 12; w++){
+    out = src.filter(x => x.length >= lo && x.length <= hi);
+    if (out.length >= 8) break;
+    lo = Math.max(1, lo-1); hi++;
+  }
+  return bucketCache[key] = out.length ? out : src;
+}
+const PACK_LIST = [
+  {id:'mixed', name:'Step-up (very easy → extreme)'},
+  {id:'easy', name:'Easy'},
+  {id:'medium', name:'Medium'},
+  {id:'hard', name:'Long words'},
+  {id:'banking', name:'Banking terms'},
+  {id:'bangla', name:'Bangla bites'}
+];
+
+/* ================= MODES ================= */
+const SPRINT = [
+  {id:'s50-30', target:50, total:30, lvl:1, lbl:'Warm-up'},
+  {id:'s100-60', target:100, total:60, lvl:2, lbl:'Pro'},
+  {id:'s500-60', target:500, total:60, lvl:4, lbl:'Insane'},
+  {id:'s500-180', target:500, total:180, lvl:4, lbl:'Insane'},
+  {id:'s500-300', target:500, total:300, lvl:3, lbl:'Hard'},
+  {id:'s2000-900', target:2000, total:900, lvl:3, lbl:'Hard'}
+];
+const BOMB = [6,5,4,3,2,1,'adaptive'].map(p => ({
+  id:'b'+p, target:Infinity, total:0, per:p, lives:3,
+  lvl: p==='adaptive'?3 : p>=5?1 : p>=3?2 : p===2?3 : 4,
+  lbl: p==='adaptive'?'Speeds up' : p>=5?'Easy' : p>=3?'Medium' : p===2?'Hard':'Insane'
+}));
+const MARA = [
+  {id:'m2000', target:2000, lvl:2, lbl:'Long'},
+  {id:'m100000', target:100000, lvl:3, lbl:'Epic'},
+  {id:'m100000000', target:100000000, lvl:4, lbl:'Legend'}
+].map(m => Object.assign(m, {total:0, per:'adaptive', lives:5}));
+
+function timeLabel(s){
+  if (!s) return 'no time limit';
+  if (s < 60) return s + ' seconds';
+  const m = s/60; return m + (m === 1 ? ' minute' : ' minutes');
+}
+function modeName(c){
+  if (c.kind === 'ladder') return 'Typing Test · 8 stages';
+  if (c.kind === 'sprint') return `Sprint · ${fmt(c.target)} in ${timeLabel(c.total)}`;
+  if (c.kind === 'bomb') return c.per === 'adaptive' ? 'Word Bomb · speeds up' : `Word Bomb · ${c.per}s fuse`;
+  if (c.kind === 'mara') return `Marathon · ${fmt(c.target)} words`;
+  return 'Custom challenge';
+}
+
+/* ================= SOUND ================= */
+let AC = null, muted = store.get('muted', false);
+function ac(){
+  if (!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(f, dur, type='sine', vol=.08, when=0, slide){
+  if (muted) return; const a = ac(); if (!a) return;
+  const t = a.currentTime + when, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+.03);
+}
+const sfx = {
+  key(){ tone(1700+Math.random()*500, .022, 'square', .012); },
+  err(){ tone(150, .12, 'sawtooth', .05); },
+  ok(c){ const b = 520*Math.pow(1.035, Math.min(c, 30)); tone(b, .09, 'triangle', .08); tone(b*1.5, .12, 'triangle', .05, .05); },
+  miss(){ tone(220, .4, 'sawtooth', .08, 0, 55); },
+  level(){ [523,659,784,1047].forEach((f,i) => tone(f, .16, 'triangle', .07, i*.07)); },
+  beep(hi){ tone(hi?988:494, .16, 'square', .05); },
+  power(){ tone(700, .3, 'sine', .08, 0, 1800); },
+  tick(){ tone(1300, .03, 'square', .025); },
+  win(){ [523,659,784,1047,1319].forEach((f,i) => tone(f, .28, 'triangle', .08, i*.1)); },
+  lose(){ [392,311,233].forEach((f,i) => tone(f, .32, 'sawtooth', .06, i*.16)); }
+};
+function syncMute(){ $('#muteBtn').textContent = muted ? 'Sound: off' : 'Sound: on'; }
+$('#muteBtn').addEventListener('click', () => { muted = !muted; store.set('muted', muted); syncMute(); if (!muted) sfx.beep(true); });
+syncMute();
+
+/* ================= PARTICLES ================= */
+const fx = $('#fx'), fctx = fx.getContext('2d');
+let parts = [], fxRunning = false;
+function sizeFx(){ const d = window.devicePixelRatio || 1; fx.width = innerWidth*d; fx.height = innerHeight*d; fctx.setTransform(d,0,0,d,0,0); }
+addEventListener('resize', sizeFx); sizeFx();
+function burst(x, y, color, n=22, spread=6){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, v = 1.5+Math.random()*spread;
+    parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v-2, life:1, c: Array.isArray(color)? rnd(color):color, s:2+Math.random()*3});
+  }
+  if (!fxRunning){ fxRunning = true; requestAnimationFrame(fxLoop); }
+}
+function fxLoop(){
+  fctx.clearRect(0,0,innerWidth,innerHeight);
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts){
+    p.x += p.vx; p.y += p.vy; p.vy += .18; p.vx *= .98; p.life -= .022;
+    fctx.globalAlpha = Math.max(0,p.life); fctx.fillStyle = p.c;
+    fctx.fillRect(p.x, p.y, p.s, p.s);
+  }
+  fctx.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(fxLoop); else { fxRunning = false; fctx.clearRect(0,0,innerWidth,innerHeight); }
+}
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const COL = { amber: css('--amber'), cyan: css('--cyan'), red: css('--red'), violet: css('--violet'), ink: css('--ink'), mute: css('--mute'), line: css('--line') };
+
+/* ================= PERSISTENT STATS ================= */
+let pack = store.get('pack', 'mixed'); if (!PACKS[pack] && pack !== 'mixed') pack = 'mixed';
+let pbs = store.get('pbs', {});
+let life = Object.assign({words:0, runs:0, bestWpm:0, bestCombo:0, bestStage:0}, store.get('life', {}));
+let got = store.get('ach', {});
+const ACH = [
+  {id:'first', m:'1', name:'First Steps', desc:'Finish any run'},
+  {id:'cent', m:'C', name:'Centurion', desc:'Type 100 words in one run'},
+  {id:'c10', m:'10', name:'Hot Streak', desc:'Reach a 10-word combo'},
+  {id:'c25', m:'25', name:'On Fire', desc:'Reach a 25-word combo'},
+  {id:'c50', m:'50', name:'Unstoppable', desc:'Reach a 50-word combo'},
+  {id:'w40', m:'40', name:'Yellow Taxi', desc:'Hit 40 WPM over 20+ words'},
+  {id:'w60', m:'60', name:'Metro Rail', desc:'Hit 60 WPM over 20+ words'},
+  {id:'w80', m:'80', name:'Falcon', desc:'Hit 80 WPM over 20+ words'},
+  {id:'w100', m:'100', name:'Rocket', desc:'Hit 100 WPM over 20+ words'},
+  {id:'flaw', m:'%', name:'Flawless', desc:'100% accuracy over 25+ words'},
+  {id:'one', m:'1s', name:'One-Second Wonder', desc:'Clear 20 words with a 1-second fuse'},
+  {id:'k1', m:'1K', name:'Thousand Club', desc:'Type 1,000 words in total'},
+  {id:'k10', m:'10K', name:'Ten Thousand Club', desc:'Type 10,000 words in total'},
+  {id:'sprint', m:'S', name:'Sprinter', desc:'Win any Sprint before the clock runs out'},
+  {id:'hard', m:'H', name:'Into the Hard Zone', desc:'Reach the Hard stage'},
+  {id:'ladder', m:'8', name:'Ladder Master', desc:'Clear all 8 stages of the Typing Test'}
+];
+
+/* ================= MENU ================= */
+function pbKey(c){ return c.id + '|' + pack; }
+function renderLife(){
+  const n = Object.keys(got).length;
+  $('#lifebar').innerHTML = `
+    <div class="chipstat"><small>Best WPM</small><b>${fmt(life.bestWpm)}</b></div>
+    <div class="chipstat"><small>Words typed</small><b>${fmt(life.words)}</b></div>
+    <div class="chipstat"><small>Runs</small><b>${fmt(life.runs)}</b></div>
+    <div class="chipstat"><small>Best combo</small><b>${fmt(life.bestCombo)}</b></div>
+    <div class="chipstat"><small>Badges</small><b>${n} / ${ACH.length}</b></div>`;
+}
+function renderPacks(){
+  const box = $('#packs');
+  box.querySelectorAll('.pack').forEach(b => b.remove());
+  PACK_LIST.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pack'; b.textContent = p.name;
+    b.setAttribute('aria-pressed', p.id === pack);
+    b.onclick = () => { pack = p.id; store.set('pack', pack); renderPacks(); renderCards(); };
+    box.appendChild(b);
+  });
+}
+function pbLine(c){
+  const p = pbs[pbKey(c)];
+  return p ? `Best ${fmt(p.score)} pts · ${fmt(p.wpm)} wpm` : 'No record yet';
+}
+function card(c, inner){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'card';
+  b.innerHTML = `<span class="lvl l${c.lvl}">${c.lbl}</span>${inner}<div class="pb">${pbLine(c)}</div>`;
+  b.onclick = () => start(c);
+  return b;
+}
+function stairsHTML(reached, h){
+  return TIERS.map((t,i) => `<div class="step ${i+1 === reached ? 'peak' : i+1 < reached ? 'on' : ''}"><i style="height:${Math.round(h*(i+1)/8)}px"></i><span>${t.name}</span></div>`).join('');
+}
+const LADDER = {kind:'ladder', id:'ladder', target:TIERS.length*STAGE_WORDS, total:0, per:'adaptive', lives:3};
+function renderLadder(){
+  const b = $('#ladderCard'), best = life.bestStage || 0, p = pbs[pbKey(LADDER)];
+  b.innerHTML = `<div><div class="lt">${best ? (best > TIERS.length ? 'Ladder cleared' : 'Best: Stage ' + best + ' · ' + TIERS[best-1].name) : 'Take the test'}</div>
+    <div class="ls">3 lives · clearing a stage gives back one life${p ? ' · best score ' + fmt(p.score) : ''}</div></div>
+    <span class="go">Start test</span>
+    <div class="stairs">${stairsHTML(Math.min(best, TIERS.length), 64)}</div>`;
+}
+$('#ladderCard').addEventListener('click', () => start(Object.assign({}, LADDER)));
+function renderCards(){
+  renderLadder();
+  const gs = $('#gSprint'); gs.innerHTML = '';
+  SPRINT.forEach(s => { const c = Object.assign({kind:'sprint', per:0, lives:Infinity}, s);
+    gs.appendChild(card(c, `<div class="big">${fmt(c.target)}<small>words</small></div><div class="sub">in ${timeLabel(c.total)}</div>`)); });
+  const gb = $('#gBomb'); gb.innerHTML = '';
+  BOMB.forEach(s => { const c = Object.assign({kind:'bomb'}, s);
+    const w = c.per === 'adaptive' ? 100 : Math.round(c.per/6*100);
+    gb.appendChild(card(c, c.per === 'adaptive'
+      ? `<div class="big">Rush</div><div class="sub">fuse shrinks each level</div><div class="fusebar"><i style="width:100%;background:linear-gradient(90deg,var(--cyan),var(--amber),var(--red))"></i></div>`
+      : `<div class="big">${c.per}s<small>per word</small></div><div class="sub">3 lives, endless</div><div class="fusebar"><i style="width:${w}%"></i></div>`)); });
+  const gm = $('#gMara'); gm.innerHTML = '';
+  MARA.forEach(s => { const c = Object.assign({kind:'mara'}, s);
+    gm.appendChild(card(c, `<div class="big" style="font-size:${c.target>99999?'1.45rem':'1.9rem'}">${fmt(c.target)}</div><div class="sub">words · 5 lives</div>`)); });
+}
+function renderAch(){
+  $('#ach').innerHTML = ACH.map(a => `<div class="badge ${got[a.id]?'on':''}"><div class="medal">${a.m}</div><div><b>${a.name}</b><span>${a.desc}</span></div></div>`).join('');
+  $('#achCount').textContent = `${Object.keys(got).length} of ${ACH.length} unlocked`;
+}
+function fillSelect(sel, opts, def){
+  sel.innerHTML = opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('');
+  sel.value = def;
+}
+fillSelect($('#cTarget'), [[25,'25'],[50,'50'],[100,'100'],[250,'250'],[500,'500'],[1000,'1,000'],[2000,'2,000'],[100000,'1,00,000'],[100000000,'10,00,00,000'],['inf','Unlimited']], 100);
+fillSelect($('#cTotal'), [[0,'No limit'],[30,'30 seconds'],[60,'1 minute'],[120,'2 minutes'],[180,'3 minutes'],[300,'5 minutes'],[600,'10 minutes'],[900,'15 minutes']], 60);
+fillSelect($('#cPer'), [[0,'No limit'],[1,'1 second'],[1.5,'1.5 seconds'],[2,'2 seconds'],[3,'3 seconds'],[4,'4 seconds'],[5,'5 seconds'],[6,'6 seconds'],[8,'8 seconds'],[10,'10 seconds'],[15,'15 seconds'],[30,'30 seconds'],[60,'1 minute'],['adaptive','Speeds up']], 0);
+fillSelect($('#cLives'), [[1,'1'],[3,'3'],[5,'5'],[10,'10'],['inf','Unlimited']], 3);
+try{ const saved = store.get('custom', null); if (saved) for (const k in saved){ const el = $('#'+k); if (el) el.value = saved[k]; } }catch(e){}
+$('#customForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = id => $('#'+id).value;
+  store.set('custom', {cTarget:v('cTarget'), cTotal:v('cTotal'), cPer:v('cPer'), cLives:v('cLives')});
+  const per = v('cPer') === 'adaptive' ? 'adaptive' : +v('cPer');
+  const total = +v('cTotal');
+  let target = v('cTarget') === 'inf' ? Infinity : +v('cTarget');
+  if (target === Infinity && !total && !per){ toast('Pick a limit', 'Unlimited words needs a total time or a per-word time.'); return; }
+  const c = {kind:'custom', id:`c-${v('cTarget')}-${total}-${per}-${v('cLives')}`, target, total, per,
+    lives: (per ? (v('cLives') === 'inf' ? Infinity : +v('cLives')) : Infinity)};
+  start(c);
+});
+
+/* ================= GAME ================= */
+let cfg = null, S = null, rafId = 0, lastT = 0, prevLen = 0, resultsAt = 0;
+const show = id => ['menu','play','results'].forEach(s => $('#'+s).hidden = s !== id);
+
+function pickText(){
+  const ti = Math.min(TIERS.length, S.level) - 1;
+  let pool;
+  const themed = pack === 'banking' || pack === 'bangla';
+  if (pack === 'mixed' || (cfg.kind === 'ladder' && !themed)) pool = bucket('all', ti);
+  else if (themed) pool = bucket(pack, ti);
+  else pool = PACKS[pack];
+  let t, tries = 0;
+  do { t = rnd(pool); tries++; } while (S.recent.includes(t) && tries < 20);
+  S.recent.push(t); if (S.recent.length > 12) S.recent.shift();
+  return t;
+}
+function makeWord(){
+  const w = {text: pickText(), power: null};
+  if (S.made > 4 && Math.random() < .08){
+    const opts = ['gold'];
+    if (cfg.total || cfg.per) opts.push('freeze');
+    if (cfg.per && cfg.lives !== Infinity && S.lives < cfg.lives + 2) opts.push('heart');
+    w.power = rnd(opts);
+  }
+  S.made++;
+  return w;
+}
+function limitFor(w){
+  if (!cfg.per) return 0;
+  if (cfg.per === 'adaptive'){
+    const t = tierOf(S.level);
+    return Math.max(.9, t.base + w.text.length / t.cps);
+  }
+  return cfg.per;
+}
+function multiplier(){ return Math.min(6, 1 + Math.floor(S.combo/5)); }
+function wpm(){ return S.elapsed > .5 ? (S.chars/5)/(Math.max(S.elapsed, 4)/60) : 0; }
+function rollWpm(){ const win = Math.min(6, Math.max(S.elapsed, 3)); const c = S.log.filter(e => e.t > S.elapsed - win).reduce((a,e) => a + e.c, 0); return (c/5)/(win/60); }
+function acc(){ return S.keys ? (S.keys - S.errs)/S.keys*100 : 100; }
+
+function start(c){
+  ac(); // unlock audio inside the click
+  cfg = c;
+  S = {done:0, missed:0, chars:0, keys:0, errs:0, score:0, combo:0, best:0, lives:c.lives, elapsed:0,
+       gLeft:c.total||0, wLeft:0, wLimit:0, freeze:0, level:1, word:null, queue:[], hist:[], missedList:[],
+       perfect:true, nextSample:1, log:[], running:false, recent:[], made:0, lastTick:-1};
+  S.queue = [makeWord(), makeWord(), makeWord()];
+  $('#hMode').textContent = modeName(c);
+  show('play');
+  const box = $('#typebox'); box.value = ''; prevLen = 0; box.disabled = false;
+  box.focus({preventScroll:true});
+  nextWord(true);
+  hud();
+  scrollTo({top:0});
+  countdown(3, () => { S.running = true; lastT = performance.now(); cancelAnimationFrame(rafId); rafId = requestAnimationFrame(loop); box.focus(); });
+}
+function countdown(n, done){
+  const ov = $('#countOv'), num = $('#countNum');
+  ov.hidden = false;
+  let i = n;
+  const step = () => {
+    num.classList.remove('anim','go'); void num.offsetWidth;
+    if (i > 0){ num.textContent = i; num.classList.add('anim'); sfx.beep(false); i--; setTimeout(step, 650); }
+    else { num.textContent = 'GO'; num.classList.add('anim','go'); sfx.beep(true); setTimeout(() => { ov.hidden = true; done(); }, 380); }
+  };
+  step();
+}
+function nextWord(first){
+  S.word = S.queue.shift(); S.queue.push(makeWord());
+  S.wLimit = limitFor(S.word); S.wLeft = S.wLimit; S.perfect = true; S.lastTick = -1;
+  const box = $('#typebox'); box.value = ''; prevLen = 0; box.classList.remove('err');
+  const wEl = $('#word');
+  wEl.className = 'word' + (S.word.power === 'gold' ? ' gold' : '');
+  const len = S.word.text.length;
+  wEl.style.fontSize = `clamp(1.5rem, ${Math.min(11, 88/len).toFixed(2)}vw, ${len > 10 ? 4 : 5}rem)`;
+  renderWord('');
+  if (!first){ wEl.classList.remove('pop'); void wEl.offsetWidth; wEl.classList.add('pop'); }
+  const p = $('#power');
+  p.className = 'power' + (S.word.power ? ' '+S.word.power : '');
+  p.textContent = {gold:'Gold word · ×3 points', freeze:'Freeze · stops all clocks', heart:'Bonus life'}[S.word.power] || '';
+  $('#queue').innerHTML = S.queue.map(w => `<span>${esc(w.text)}</span>`).join('');
+  $('#fuse').hidden = !S.wLimit;
+}
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderWord(v){
+  const t = S.word.text; let h = '';
+  for (let i=0;i<t.length;i++){
+    let cls = '';
+    if (i < v.length) cls = v[i].toLowerCase() === t[i].toLowerCase() ? 'ok' : 'bad';
+    else if (i === v.length) cls = 'cur';
+    h += `<span class="${cls}">${esc(t[i])}</span>`;
+  }
+  if (v.length > t.length) h += `<span class="extra">${esc(v.slice(t.length))}</span>`;
+  $('#word').innerHTML = h;
+}
+
+const box = $('#typebox');
+box.addEventListener('paste', e => e.preventDefault());
+box.addEventListener('drop', e => e.preventDefault());
+box.addEventListener('input', () => {
+  if (!S || !S.running){ box.value = ''; prevLen = 0; return; }
+  let v = box.value.replace(/\s+/g, '');
+  if (v !== box.value) box.value = v;
+  const t = S.word.text;
+  if (v.length > prevLen){
+    let anyBad = false;
+    for (let i = prevLen; i < v.length; i++){
+      S.keys++;
+      if (i >= t.length || v[i].toLowerCase() !== t[i].toLowerCase()){ S.errs++; anyBad = true; }
+    }
+    if (anyBad){ S.perfect = false; sfx.err(); box.classList.add('err'); }
+    else { sfx.key(); box.classList.remove('err'); }
+  } else {
+    box.classList.toggle('err', [...v].some((ch,i) => i >= t.length || ch.toLowerCase() !== t[i].toLowerCase()));
+  }
+  prevLen = v.length;
+  renderWord(v);
+  if (v.toLowerCase() === t.toLowerCase()) complete();
+});
+
+function stageCenter(){
+  const r = $('#word').getBoundingClientRect();
+  return {x: r.left + r.width/2, y: r.top + r.height/2};
+}
+function floatText(txt, color){
+  const st = $('#stage'), el = document.createElement('div');
+  el.className = 'float'; el.textContent = txt; el.style.left = (68 + Math.random()*14) + '%'; el.style.top = (30 + Math.random()*12) + '%';
+  if (color) el.style.color = color;
+  st.appendChild(el); setTimeout(() => el.remove(), 950);
+}
+function banner(txt, cls){
+  const st = $('#stage'); st.querySelectorAll('.banner').forEach(b => b.remove());
+  const el = document.createElement('div'); el.className = 'banner ' + (cls||''); el.textContent = txt;
+  st.appendChild(el); setTimeout(() => el.remove(), 1350);
+}
+
+function complete(){
+  const w = S.word, len = w.text.length;
+  S.done++; S.chars += len + 1; S.log.push({t:S.elapsed, c:len+1}); if (S.log.length > 400) S.log.shift();
+  const prevMult = multiplier();
+  if (S.perfect) S.combo++; else S.combo = 0;
+  S.best = Math.max(S.best, S.combo);
+  const mult = multiplier();
+  const speed = S.wLimit ? S.wLeft / S.wLimit : .5;
+  let pts = Math.round(len * 10 * mult * (1 + speed));
+  if (w.power === 'gold') pts *= 3;
+  S.score += pts;
+  const c = stageCenter();
+  burst(c.x, c.y, w.power === 'gold' ? [COL.amber, '#ffe29a'] : S.perfect ? [COL.cyan, COL.violet, COL.ink] : [COL.mute, COL.violet], S.perfect ? 24 : 12);
+  floatText('+' + fmt(pts), w.power === 'gold' ? COL.amber : null);
+  sfx.ok(S.combo);
+  if (w.power === 'freeze'){ S.freeze = 3; $('#stage').classList.add('frozen'); banner('FROZEN', 'cyan'); sfx.power(); }
+  if (w.power === 'heart'){ S.lives++; banner('+1 LIFE', 'red'); sfx.power(); }
+  if (w.power === 'gold'){ banner('GOLD ×3'); }
+  if (mult > prevMult){ banner(`×${mult} COMBO`); burst(c.x, c.y, [COL.amber, COL.red, '#ffe29a'], 40, 9); }
+  $('#stage').classList.toggle('fire', mult >= 3);
+  const nl = 1 + Math.floor(S.done / STAGE_WORDS);
+  if (nl > S.level){
+    S.level = nl;
+    if (nl <= TIERS.length) S.queue = S.queue.map(() => makeWord());
+    if (cfg.kind === 'ladder' && S.lives < cfg.lives) S.lives++;
+    const tn = nl <= TIERS.length ? `STAGE ${nl} · ${TIERS[nl-1].name.toUpperCase()}` : 'LEVEL ' + nl;
+    setTimeout(() => { if (S.running){ banner(tn, 'cyan'); sfx.level(); } }, mult > prevMult ? 700 : 0);
+  }
+  if (S.done >= cfg.target){ hud(); end('win'); return; }
+  nextWord();
+}
+function miss(){
+  S.missed++; S.combo = 0;
+  S.missedList.push(S.word.text);
+  if (S.lives !== Infinity) S.lives--;
+  const st = $('#stage'); st.classList.remove('shake','fire'); void st.offsetWidth; st.classList.add('shake');
+  const c = stageCenter(); burst(c.x, c.y, [COL.red, '#ff9aa6'], 30, 7);
+  sfx.miss(); banner('BOOM', 'red');
+  if (S.lives <= 0){ hud(); end('dead'); return; }
+  nextWord();
+}
+
+function loop(t){
+  rafId = requestAnimationFrame(loop);
+  const dt = Math.min(.1, (t - lastT) / 1000); lastT = t;
+  if (!S || !S.running) return;
+  S.elapsed += dt;
+  if (S.freeze > 0){
+    S.freeze -= dt;
+    if (S.freeze <= 0){ S.freeze = 0; $('#stage').classList.remove('frozen'); }
+  } else {
+    if (cfg.total){
+      S.gLeft -= dt;
+      if (S.gLeft <= 0){ S.gLeft = 0; hud(); end('time'); return; }
+    }
+    if (S.wLimit){
+      S.wLeft -= dt;
+      if (S.wLeft <= 1 && S.wLimit >= 2){
+        const b = Math.floor(S.wLeft * 4);
+        if (b !== S.lastTick && b >= 0){ S.lastTick = b; sfx.tick(); }
+      }
+      if (S.wLeft <= 0){ miss(); }
+    }
+  }
+  if (S.elapsed >= S.nextSample){ S.hist.push(rollWpm()); S.nextSample += 1; }
+  hud();
+}
+function clockStr(s){
+  s = Math.max(0, s);
+  const m = Math.floor(s/60), r = s - m*60;
+  return String(m).padStart(2,'0') + ':' + r.toFixed(1).padStart(4,'0');
+}
+function hud(){
+  const clk = $('#hClock');
+  clk.textContent = cfg.total ? clockStr(S.gLeft) : clockStr(S.elapsed);
+  clk.classList.toggle('warn', !!cfg.total && S.gLeft <= 10 && S.gLeft > 0);
+  $('#hScore').textContent = fmt(S.score);
+  $('#hWpm').textContent = fmt(wpm());
+  $('#hMult').textContent = '×' + multiplier() + (S.combo ? ' · ' + S.combo : '');
+  $('#hAcc').textContent = Math.round(acc()) + '%';
+  $('#hLvl').textContent = S.level > TIERS.length ? 'Extreme +' + (S.level - TIERS.length) : tierOf(S.level).name;
+  const L = $('#hLives');
+  if (S.lives === Infinity) L.textContent = '';
+  else if (S.lives <= 10){
+    const maxShow = Math.max(cfg.lives, S.lives);
+    L.innerHTML = '♥'.repeat(S.lives) + `<span class="gone">${'♥'.repeat(Math.max(0, Math.min(10, maxShow) - S.lives))}</span>`;
+  } else L.textContent = '♥ × ' + S.lives;
+  const pct = cfg.target === Infinity ? (cfg.total ? (1 - S.gLeft/cfg.total)*100 : 0) : S.done / cfg.target * 100;
+  $('#hProg').style.width = Math.min(100, pct) + '%';
+  $('#hDone').textContent = cfg.target === Infinity ? `${fmt(S.done)} words` : `${fmt(S.done)} / ${fmt(cfg.target)} words`;
+  if (S.wLimit){
+    const f = Math.max(0, S.wLeft / S.wLimit);
+    $('#burn').style.width = (f*100) + '%';
+    $('#wLeft').textContent = S.freeze > 0 ? '❄ ' + S.freeze.toFixed(1) : Math.max(0, S.wLeft).toFixed(1) + 's';
+    $('#fuse').classList.toggle('hot', f < .34);
+  }
+}
+
+/* ================= PAUSE ================= */
+function pause(){
+  if (!S || !S.running) return;
+  S.running = false; $('#pauseOv').hidden = false; $('#resumeBtn').focus();
+}
+function resume(){
+  $('#pauseOv').hidden = true;
+  const b = $('#typebox'); b.focus();
+  countdown(1, () => { S.running = true; lastT = performance.now(); b.focus(); });
+}
+function quit(){
+  if (S) S.running = false;
+  cancelAnimationFrame(rafId);
+  $('#pauseOv').hidden = true; $('#countOv').hidden = true;
+  goMenu();
+}
+$('#pauseBtn').addEventListener('click', pause);
+$('#resumeBtn').addEventListener('click', resume);
+$('#quitBtn').addEventListener('click', quit);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('blur', pause);
+$('#stage').addEventListener('click', () => $('#typebox').focus());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape'){
+    if (!$('#pauseOv').hidden){ resume(); e.preventDefault(); }
+    else if (!$('#play').hidden && S && S.running){ pause(); e.preventDefault(); }
+    else if (!$('#results').hidden){ goMenu(); }
+  } else if (e.key === 'Enter' && !$('#results').hidden && performance.now() - resultsAt > 900){
+    e.preventDefault(); start(cfg);
+  }
+});
+
+/* ================= RESULTS ================= */
+const RANKS = [[15,'Sleepy Snail'],[25,'Tortoise'],[35,'Hand Rickshaw'],[45,'Yellow Taxi'],[60,'Metro Rail'],[75,'Cheetah'],[90,'Falcon'],[110,'Rocket'],[Infinity,'Keystorm Legend']];
+function end(reason){
+  S.running = false; cancelAnimationFrame(rafId);
+  $('#stage').classList.remove('frozen','fire');
+  const W = wpm(), A = acc();
+  const won = reason === 'win' || (reason === 'time' && cfg.target === Infinity);
+  if (won) sfx.win(); else sfx.lose();
+
+  // records
+  const key = pbKey(cfg), old = pbs[key];
+  const newScore = !old || S.score > old.score, newWpm = (!old || W > old.wpm) && S.done >= 5;
+  if (S.done > 0){
+    pbs[key] = {score: Math.max(S.score, old ? old.score : 0), wpm: Math.max(S.done >= 5 ? W : 0, old ? old.wpm : 0)};
+    store.set('pbs', pbs);
+  }
+  life.words += S.done; life.runs++;
+  if (S.done >= 10) life.bestWpm = Math.max(life.bestWpm, Math.round(W));
+  life.bestCombo = Math.max(life.bestCombo, S.best);
+  const reached = reason === 'win' && cfg.kind === 'ladder' ? TIERS.length + 1 : Math.min(S.level, TIERS.length);
+  if (cfg.kind === 'ladder') life.bestStage = Math.max(life.bestStage || 0, reached);
+  store.set('life', life);
+
+  // achievements
+  const unlock = [];
+  const chk = (id, ok) => { if (ok && !got[id]){ got[id] = Date.now(); unlock.push(id); } };
+  chk('first', true);
+  chk('cent', S.done >= 100);
+  chk('c10', S.best >= 10); chk('c25', S.best >= 25); chk('c50', S.best >= 50);
+  [40,60,80,100].forEach(n => chk('w'+n, S.done >= 20 && W >= n));
+  chk('flaw', S.done >= 25 && S.errs === 0);
+  chk('one', cfg.per === 1 && S.done >= 20);
+  chk('k1', life.words >= 1000); chk('k10', life.words >= 10000);
+  chk('sprint', cfg.kind === 'sprint' && reason === 'win');
+  chk('hard', S.level >= 6);
+  chk('ladder', cfg.kind === 'ladder' && reason === 'win');
+  store.set('ach', got);
+  unlock.forEach((id, i) => { const a = ACH.find(x => x.id === id); setTimeout(() => toast('Badge unlocked', a.name + ' · ' + a.desc), 600 + i*700); });
+
+  // verdict
+  const v = $('#rVerdict');
+  const tgt = cfg.target === Infinity ? null : cfg.target;
+  let head, sub;
+  if (cfg.kind === 'ladder'){
+    if (reason === 'win'){ head = 'Ladder cleared!'; sub = `All 8 stages done, up to Extreme, in ${clockStr(S.elapsed)}.`; }
+    else { head = `Test over at Stage ${Math.min(S.level, 8)}`; sub = `You reached ${tierOf(S.level).name} and typed ${fmt(S.done)} words. ${S.level < 8 ? 'Next goal: ' + TIERS[Math.min(S.level, 7)].name + '.' : ''}`; }
+  }
+  else if (reason === 'win'){ head = 'Target smashed!'; sub = `${fmt(S.done)} words in ${clockStr(S.elapsed)}.`; }
+  else if (reason === 'time' && !tgt){ head = 'Time!'; sub = `You typed ${fmt(S.done)} words in ${timeLabel(cfg.total)}.`; }
+  else if (reason === 'time'){ head = "Time's up"; sub = `You typed ${fmt(S.done)} of ${fmt(tgt)} words (${(S.done/tgt*100).toFixed(1)}%).` + (cfg.target/(cfg.total/60) > 250 ? ' This target needs world-record pace. Keep chipping away.' : ''); }
+  else { head = 'Boom. Out of lives.'; sub = `You survived ${fmt(S.done)} words and reached level ${S.level}.`; }
+  v.textContent = head; v.className = 'verdict ' + (won ? 'win' : 'lose');
+  $('#rSub').textContent = sub;
+  $('#rRank').textContent = RANKS.find(r => W < r[0])[1];
+  let stars = 0;
+  if (S.done >= 5) stars = 1;
+  if (A >= 92 && S.done >= 10) stars = 2;
+  if ((won || W >= 50) && A >= 95 && S.done >= 15) stars = 3;
+  $('#rStars').innerHTML = [0,1,2].map(i => `<span class="${i < stars ? 'on' : ''}">★</span>`).join('');
+  const nb = '<span class="nb">NEW BEST</span>';
+  $('#rGrid').innerHTML = `
+    <div class="rstat"><small>Speed</small><b>${fmt(W)}</b> wpm${newWpm ? nb : ''}</div>
+    <div class="rstat"><small>Score</small><b>${fmt(S.score)}</b>${newScore && S.done ? nb : ''}</div>
+    <div class="rstat"><small>Accuracy</small><b>${A.toFixed(1)}%</b></div>
+    <div class="rstat"><small>Words</small><b>${fmt(S.done)}</b></div>
+    <div class="rstat"><small>Best combo</small><b>${fmt(S.best)}</b></div>
+    <div class="rstat"><small>Missed</small><b>${fmt(S.missed)}</b></div>
+    <div class="rstat"><small>Stage reached</small><b style="font-size:1.1rem">${reason === 'win' && cfg.kind === 'ladder' ? 'All 8' : tierOf(S.level).name}</b></div>`;
+  $('#rStairs').innerHTML = stairsHTML(reason === 'win' && cfg.kind === 'ladder' ? 9 : Math.min(S.level, 8), 70);
+  const ms = [...new Set(S.missedList)].slice(-30);
+  $('#missBox').hidden = !ms.length;
+  $('#rMiss').innerHTML = ms.map(m => `<span>${esc(m)}</span>`).join('');
+  if (S.elapsed - (S.nextSample - 1) > .3) S.hist.push(rollWpm());
+
+  setTimeout(() => {
+    show('results'); resultsAt = performance.now(); scrollTo({top:0});
+    $('#typebox').blur();
+    drawChart(S.hist);
+    if (won){ for (let i=0;i<5;i++) setTimeout(() => burst(innerWidth*(.2+Math.random()*.6), innerHeight*(.2+Math.random()*.3), [COL.amber, COL.cyan, COL.violet, COL.red], 40, 8), i*220); }
+  }, reason === 'dead' ? 650 : 350);
+}
+function drawChart(h){
+  const cv = $('#chart'), d = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W*d; cv.height = H*d;
+  const g = cv.getContext('2d'); g.setTransform(d,0,0,d,0,0); g.clearRect(0,0,W,H);
+  const pad = {l:34, r:12, t:10, b:22};
+  const data = h.length ? h : [0];
+  const maxV = Math.max(20, Math.ceil(Math.max(...data)/20)*20);
+  const X = i => pad.l + (data.length < 2 ? 0 : i/(data.length-1)) * (W - pad.l - pad.r);
+  const Y = v => pad.t + (1 - v/maxV) * (H - pad.t - pad.b);
+  g.font = '11px ' + css('--f-mono'); g.fillStyle = COL.mute; g.strokeStyle = COL.line; g.lineWidth = 1;
+  for (let k=0;k<=4;k++){
+    const v = maxV*k/4, y = Y(v);
+    g.globalAlpha = .6; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W-pad.r, y); g.stroke(); g.globalAlpha = 1;
+    g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(Math.round(v), pad.l-6, y);
+  }
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('0s', pad.l, H-5);
+  g.textAlign = 'right'; g.fillText(data.length + 's', W-pad.r, H-5);
+  if (data.length < 2) return;
+  const grad = g.createLinearGradient(0, pad.t, 0, H-pad.b);
+  grad.addColorStop(0, 'rgba(79,227,210,.35)'); grad.addColorStop(1, 'rgba(79,227,210,0)');
+  g.beginPath(); g.moveTo(X(0), Y(0));
+  data.forEach((v,i) => g.lineTo(X(i), Y(v)));
+  g.lineTo(X(data.length-1), Y(0)); g.closePath(); g.fillStyle = grad; g.fill();
+  g.beginPath(); data.forEach((v,i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)));
+  g.strokeStyle = COL.cyan; g.lineWidth = 2.5; g.lineJoin = 'round'; g.stroke();
+  const li = data.length-1;
+  g.beginPath(); g.arc(X(li), Y(data[li]), 5, 0, Math.PI*2); g.fillStyle = COL.amber; g.fill();
+}
+$('#againBtn').addEventListener('click', () => start(cfg));
+$('#menuBtn').addEventListener('click', goMenu);
+
+function toast(title, msg){
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<b>${esc(title)}</b>${esc(msg)}`;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3800);
+}
+function goMenu(){
+  renderLife(); renderCards(); renderAch();
+  show('menu'); scrollTo({top:0});
+}
+
+renderPacks(); goMenu();
+})();
+</script>
+
+</body></html>

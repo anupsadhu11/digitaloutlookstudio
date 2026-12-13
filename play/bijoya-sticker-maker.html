@@ -1,0 +1,447 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bijoya Sticker Maker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&family=Noto+Serif+Bengali:wght@600;800&display=swap">
+<style>
+/* Layout: one narrow column — the sticker on a cream "saree" ground, controls below it. */
+:root {
+  --bg: #fbf3e6;
+  --surface: #fffaf1;
+  --ink: #3a1a14;
+  --muted: #8a5a48;
+  --sindoor: #b5141e;
+  --zari: #d99a1e;
+  --line: #ead8bf;
+  --display: "Noto Serif Bengali", "Hind Siliguri", serif;
+  --body: "Hind Siliguri", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1d0f0c; --surface: #2a1712; --ink: #f6e7d6; --muted: #c79a85;
+    --sindoor: #ff5a52; --zari: #f0b54a; --line: #4a2b22; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1d0f0c; --surface: #2a1712; --ink: #f6e7d6; --muted: #c79a85;
+  --sindoor: #ff5a52; --zari: #f0b54a; --line: #4a2b22; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+main { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { text-align: center; }
+h1 { font-family: var(--display); font-weight: 800; color: var(--sindoor); font-size: 1.7rem; margin: 0; text-wrap: balance; }
+header p { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
+.stage { display: grid; place-items: center; }
+canvas#preview { display: none; }
+img#still { width: min(100%, 340px); height: auto; aspect-ratio: 1; max-width: 100%; display: block; -webkit-touch-callout: default; user-select: auto; }
+.tip { margin: -8px 0 0; text-align: center; font-size: .95rem; color: var(--sindoor); font-weight: 600; }
+form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label, .label { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+input[type=text] {
+  font: 500 1.25rem var(--body); color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; width: 100%; box-sizing: border-box;
+}
+input[type=text]:focus { outline: none; border-color: var(--sindoor); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font: 500 .95rem var(--body); color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer;
+}
+.chip:hover { border-color: var(--zari); }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label {
+  text-transform: none; letter-spacing: 0; font: 600 1rem var(--body); color: var(--ink);
+  text-align: center; padding: 10px; cursor: pointer; background: var(--surface);
+}
+.seg input:checked + label { background: var(--sindoor); color: #fff; }
+.seg input:focus-visible + label, button:focus-visible, .chip:focus-visible { outline: 2px solid var(--zari); outline-offset: 2px; }
+.row2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+button.primary {
+  font: 600 1.1rem var(--body); color: #fff; background: var(--sindoor); border: 0;
+  border-radius: 14px; padding: 14px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18);
+}
+button.primary:disabled { opacity: .6; cursor: wait; }
+.status { min-height: 1.4em; text-align: center; color: var(--muted); font-size: .92rem; margin: 0; }
+.howto { font-size: .9rem; color: var(--muted); line-height: 1.55; border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main>
+  <header>
+    <h1>শুভ বিজয়া স্টিকার</h1>
+    <p>Type a name, then save the sticker for WhatsApp</p>
+  </header>
+
+  <div class="stage"><canvas id="preview" width="512" height="512" aria-hidden="true"></canvas><img id="still" alt="Shubho Bijoya sticker" width="512" height="512"></div>
+  <p class="tip">Long-press the sticker → <b>Download image</b> / <b>Save image</b></p>
+
+  <form id="form" autocomplete="off">
+    <div class="field">
+      <label for="name">Send to</label>
+      <input type="text" id="name" value="দীপক" maxlength="28" placeholder="Dipak / দীপক">
+      <div class="chips" id="recent" aria-label="Recent names"></div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <span class="label">Greeting</span>
+        <div class="seg" role="radiogroup">
+          <input type="radio" name="lang" id="lang-bn" value="bn" checked><label for="lang-bn">শুভ বিজয়া</label>
+          <input type="radio" name="lang" id="lang-en" value="en"><label for="lang-en">Shubho Bijoya</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="from">From (leave blank to hide)</label>
+        <input type="text" id="from" value="অনুপ" maxlength="24">
+      </div>
+    </div>
+
+    <button type="submit" class="primary" id="save">Save sticker</button>
+    <p class="status" id="status" role="status"></p>
+    <p class="howto">Save makes a 512×512 round sticker with a transparent background. Add it to a pack in a sticker-maker app such as Sticker Maker, then send it from WhatsApp’s sticker tray so it stays round.</p>
+  </form>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const RED = "#be141e", DEEP = "#820812", GOLD = "#e8aa28", CREAM = "#fff6e4", PETAL = "#de7828";
+const SERIF = '"Noto Serif Bengali", "Hind Siliguri", serif';
+const HIND = '"Hind Siliguri", sans-serif';
+const TAU = Math.PI * 2;
+const FRAMES = 24, FRAME_MS = 100;          // 2.4 s seamless loop
+const MAX_BYTES = 490 * 1024;               // WhatsApp animated sticker limit is 500 KB
+
+function circle(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill(); }
+function fitFont(c, text, weight, family, start, maxW, min) {
+  let size = start;
+  do { c.font = `${weight} ${size}px ${family}`; if (c.measureText(text).width <= maxW) break; size -= 1; } while (size > min);
+  return size;
+}
+function mix(a, b, k) {
+  const p = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const A = p(a), B = p(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(",")})`;
+}
+function sparkle(c, x, y, s, color) {
+  if (s < 0.4) return;
+  c.beginPath();
+  c.moveTo(x, y - s); c.quadraticCurveTo(x, y, x + s, y); c.quadraticCurveTo(x, y, x, y + s);
+  c.quadraticCurveTo(x, y, x - s, y); c.quadraticCurveTo(x, y, x, y - s);
+  c.fillStyle = color; c.fill();
+}
+
+// t runs 0 → 1 over one loop; every motion uses whole-number frequencies so the loop is seamless
+function draw(c, opts, t, shadow = true) {
+  const C = 256, R = 236;
+  c.clearRect(0, 0, 512, 512);
+  c.save();
+  c.translate(8, 4); c.scale(496 / 512, 496 / 512);
+
+  c.save();
+  if (shadow) { c.shadowColor = "rgba(0,0,0,.28)"; c.shadowBlur = 10; c.shadowOffsetY = 6; }
+  circle(c, C, C, R + 12, "#fff");
+  c.restore();
+
+  circle(c, C, C, R, RED);
+  circle(c, C, C, R - 22, GOLD);
+  circle(c, C, C, R - 28, CREAM);
+
+  // chasing festive lights on the red border
+  for (let i = 0; i < 36; i++) {
+    const a = TAU * i / 36, rr = R - 11;
+    const b = Math.pow(0.5 + 0.5 * Math.cos(TAU * (3 * i / 36 - 3 * t)), 3);
+    circle(c, C + rr * Math.cos(a), C + rr * Math.sin(a), 3.6 + 1.8 * b, mix(GOLD, "#fff6c2", b));
+  }
+
+  // alpona ring turns one petal per loop
+  const inner = R - 28, rot = (TAU / 24) * t;
+  for (let i = 0; i < 24; i++) {
+    const a = TAU * i / 24 + rot, pr = inner - 16;
+    const px = C + pr * Math.cos(a), py = C + pr * Math.sin(a);
+    const tx = C + (pr - 22) * Math.cos(a), ty = C + (pr - 22) * Math.sin(a);
+    const qx = -Math.sin(a) * 7, qy = Math.cos(a) * 7;
+    c.beginPath(); c.moveTo(px + qx, py + qy); c.lineTo(tx, ty); c.lineTo(px - qx, py - qy); c.closePath();
+    c.fillStyle = PETAL; c.fill();
+    circle(c, px, py, 7, PETAL); circle(c, px, py, 3, CREAM);
+  }
+
+  // sindoor glow, breathing
+  const ga = 0.22 + 0.08 * Math.sin(TAU * t);
+  const g = c.createRadialGradient(C, C - 40, 10, C, C - 40, 170);
+  g.addColorStop(0, `rgba(230,60,50,${ga})`); g.addColorStop(1, "rgba(230,60,50,0)");
+  c.fillStyle = g; c.beginPath(); c.arc(C, C, inner - 40, 0, TAU); c.fill();
+
+  // diya with flickering flame
+  const dy = 118;
+  const flick = 1 + 0.13 * Math.sin(TAU * 3 * t) + 0.06 * Math.sin(TAU * 7 * t);
+  const sway = 1.6 * Math.sin(TAU * 2 * t);
+  const halo = c.createRadialGradient(C, dy - 20, 2, C, dy - 20, 40);
+  halo.addColorStop(0, `rgba(255,214,90,${0.45 + 0.15 * Math.sin(TAU * 3 * t)})`); halo.addColorStop(1, "rgba(255,214,90,0)");
+  c.fillStyle = halo; c.beginPath(); c.arc(C, dy - 20, 40, 0, TAU); c.fill();
+  c.beginPath(); c.moveTo(C - 32, dy); c.quadraticCurveTo(C, dy + 34, C + 32, dy); c.closePath(); c.fillStyle = DEEP; c.fill();
+  c.beginPath(); c.moveTo(C + 28, dy); c.lineTo(C + 44, dy - 6); c.lineTo(C + 28, dy + 8); c.closePath(); c.fill();
+  c.save(); c.translate(C, dy - 2); c.scale(1, flick); c.rotate(sway * 0.03);
+  c.beginPath(); c.moveTo(0, 0); c.bezierCurveTo(-11, -8, -6, -26, sway, -36); c.bezierCurveTo(6, -26, 11, -8, 0, 0);
+  c.fillStyle = GOLD; c.fill();
+  c.beginPath(); c.moveTo(0, -2); c.bezierCurveTo(-5, -8, -3, -18, sway * 0.6, -24); c.bezierCurveTo(3, -18, 5, -8, 0, -2);
+  c.fillStyle = "#fff0a0"; c.fill();
+  c.restore();
+  const ray = 10 + 4 * Math.sin(TAU * 3 * t + 1);
+  c.strokeStyle = GOLD; c.lineWidth = 3; c.lineCap = "round";
+  [-1, 1].forEach(k => { c.beginPath(); c.moveTo(C + k * 16, dy - 28); c.lineTo(C + k * (16 + ray * 0.6), dy - 28 - ray); c.stroke(); });
+
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+
+  const greet = opts.lang === "en" ? "Shubho Bijoya" : "শুভ বিজয়া";
+  fitFont(c, greet, 800, SERIF, opts.lang === "en" ? 62 : 74, 340, 36);
+  c.lineJoin = "round"; c.lineWidth = 6; c.strokeStyle = CREAM;
+  c.strokeText(greet, C, 214); c.fillStyle = RED; c.fillText(greet, C, 214);
+
+  // twinkling sparkles around the greeting
+  [[96, 150, 0], [420, 158, .35], [80, 222, .6], [432, 214, .15], [330, 120, .8]].forEach(([x, y, ph]) => {
+    const s = Math.max(0, Math.sin(TAU * (t + ph)));
+    sparkle(c, x, y, 11 * s * s, GOLD);
+  });
+
+  c.strokeStyle = GOLD; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(C - 110, 240); c.lineTo(C - 14, 240); c.moveTo(C + 14, 240); c.lineTo(C + 110, 240); c.stroke();
+  c.save(); c.translate(C, 240); c.rotate(Math.PI / 4 + TAU * t / 4); c.fillStyle = RED; c.fillRect(-6, -6, 12, 12); c.restore();
+
+  // recipient ribbon, gently pulsing
+  const name = (opts.name || "").trim();
+  const ry = 258, rh = 66, rw = 320;
+  const pulse = 1 + 0.035 * Math.sin(TAU * t);
+  c.save(); c.translate(C, ry + rh / 2); c.scale(pulse, pulse); c.translate(-C, -(ry + rh / 2));
+  roundRect(c, C - rw / 2, ry, rw, rh, 33, RED);
+  c.strokeStyle = GOLD; c.lineWidth = 2;
+  roundRectPath(c, C - rw / 2 + 6, ry + 6, rw - 12, rh - 12, 27); c.stroke();
+  // light glint sweeping across the ribbon
+  c.save(); roundRectPath(c, C - rw / 2, ry, rw, rh, 33); c.clip();
+  const gx = C - rw / 2 - 60 + (rw + 120) * ((t * 1) % 1);
+  const glint = c.createLinearGradient(gx - 30, 0, gx + 30, 0);
+  glint.addColorStop(0, "rgba(255,255,255,0)"); glint.addColorStop(.5, "rgba(255,240,200,.35)"); glint.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = glint; c.fillRect(gx - 30, ry, 60, rh);
+  c.restore();
+  const label = name || "প্রিয়জন";
+  fitFont(c, label, 800, SERIF, 40, rw - 48, 18);
+  c.fillStyle = "#fff"; c.textBaseline = "middle";
+  c.fillText(label, C, ry + rh / 2 + 3);
+  c.textBaseline = "alphabetic";
+  c.restore();
+
+  const from = (opts.from || "").trim();
+  c.fillStyle = DEEP;
+  const l2 = opts.lang === "en" ? "Asche bochor abar hobe" : "আসছে বছর আবার হবে";
+  const y1 = from ? 356 : 368;
+  fitFont(c, l2, 600, HIND, 22, 240, 14);
+  c.fillText(l2, C, y1);
+  if (from) {
+    fitFont(c, "— " + from, 600, SERIF, 22, 200, 12);
+    c.fillStyle = RED;
+    c.fillText("— " + from, C, y1 + 30);
+  }
+  c.restore();
+}
+
+function roundRectPath(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function roundRect(c, x, y, w, h, r, fill) { roundRectPath(c, x, y, w, h, r); c.fillStyle = fill; c.fill(); }
+
+// ---------- live preview ----------
+const preview = $("preview");
+const reduce = true;   // still sticker
+function opts() {
+  return { name: $("name").value, from: $("from").value, lang: document.querySelector('input[name=lang]:checked').value };
+}
+function frame(now) {
+  const dpr = Math.min(3, window.devicePixelRatio || 1);
+  const px = Math.round(512 * dpr);
+  if (preview.width !== px) { preview.width = px; preview.height = px; }
+  const c = preview.getContext("2d");
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const t = reduce ? 0 : (now / (FRAMES * FRAME_MS)) % 1;
+  draw(c, opts(), t);
+  updateStill();
+  if (!reduce) requestAnimationFrame(frame);
+}
+function render() { if (reduce) frame(0); }
+
+const stillCanvas = document.createElement("canvas"); stillCanvas.width = stillCanvas.height = 512;
+let stillTimer = 0;
+function updateStill() {
+  clearTimeout(stillTimer);
+  stillTimer = setTimeout(() => {
+    draw(stillCanvas.getContext("2d"), opts(), 0);
+    $("still").src = stillCanvas.toDataURL("image/png");
+  }, 120);
+}
+
+// ---------- recent names ----------
+const KEY = "bijoya-recent";
+function getRecent() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function addRecent(n) {
+  n = n.trim(); if (!n) return;
+  const list = [n, ...getRecent().filter(x => x !== n)].slice(0, 8);
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {}
+  showRecent();
+}
+function showRecent() {
+  const box = $("recent"); box.textContent = "";
+  getRecent().forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = n;
+    b.onclick = () => { $("name").value = n; render(); };
+    box.appendChild(b);
+  });
+}
+["name", "from"].forEach(id => $(id).addEventListener("input", render));
+document.querySelectorAll('input[name=lang]').forEach(r => r.addEventListener("change", render));
+
+// ---------- animated WebP (WhatsApp's animated sticker format) ----------
+function toBlob(canvas, type, q) { return new Promise(res => canvas.toBlob(res, type, q)); }
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+async function supportsWebP() {
+  const c = document.createElement("canvas"); c.width = c.height = 2;
+  const b = await toBlob(c, "image/webp", 0.8);
+  return !!b && b.type === "image/webp";
+}
+function u24(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255]; }
+function u32(v) { return [v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >>> 24) & 255]; }
+function chunk(fourcc, data) {
+  const pad = data.length & 1;
+  const out = new Uint8Array(8 + data.length + pad);
+  for (let i = 0; i < 4; i++) out[i] = fourcc.charCodeAt(i);
+  out.set(u32(data.length), 4); out.set(data, 8);
+  return out;
+}
+function concat(parts) {
+  const len = parts.reduce((s, p) => s + p.length, 0);
+  const out = new Uint8Array(len); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+// pull the image chunks (ALPH + VP8 / VP8L) out of a still WebP
+function imageChunks(buf) {
+  const u = new Uint8Array(buf), parts = [];
+  let o = 12;
+  while (o + 8 <= u.length) {
+    const id = String.fromCharCode(u[o], u[o + 1], u[o + 2], u[o + 3]);
+    const size = u[o + 4] | (u[o + 5] << 8) | (u[o + 6] << 16) | (u[o + 7] << 24);
+    const total = 8 + size + (size & 1);
+    if (id === "ALPH" || id === "VP8 " || id === "VP8L") parts.push(u.subarray(o, o + total));
+    o += total;
+  }
+  return concat(parts);
+}
+function muxAnimatedWebP(frames, w, h, ms) {
+  const vp8x = chunk("VP8X", new Uint8Array([0x12, 0, 0, 0, ...u24(w - 1), ...u24(h - 1)]));
+  const anim = chunk("ANIM", new Uint8Array([0, 0, 0, 0, 0, 0]));
+  const anmf = frames.map(f => chunk("ANMF", concat([
+    new Uint8Array([...u24(0), ...u24(0), ...u24(w - 1), ...u24(h - 1), ...u24(ms), 0x02]), f
+  ])));
+  const body = concat([new TextEncoder().encode("WEBP"), vp8x, anim, ...anmf]);
+  return concat([new TextEncoder().encode("RIFF"), new Uint8Array(u32(body.length)), body]);
+}
+
+async function buildWebP(o, progress) {
+  const cv = document.createElement("canvas"); cv.width = cv.height = 512;
+  const ctx = cv.getContext("2d");
+  for (const q of [0.8, 0.65, 0.5, 0.38]) {
+    const frames = [];
+    for (let i = 0; i < FRAMES; i++) {
+      progress(`Making frame ${i + 1} of ${FRAMES}…`);
+      draw(ctx, o, i / FRAMES);
+      const b = await toBlob(cv, "image/webp", q);
+      frames.push(imageChunks(await b.arrayBuffer()));
+      await tick();
+    }
+    const file = muxAnimatedWebP(frames, 512, 512, FRAME_MS);
+    if (file.length <= MAX_BYTES) return file;
+  }
+  throw new Error("too_big");
+}
+
+// ---------- animated GIF fallback (iPhone browsers can't write WebP) ----------
+async function buildGIF(o, progress) {
+  const { GIFEncoder, quantize, applyPalette } = await import("https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js");
+  const cv = document.createElement("canvas"); cv.width = cv.height = 512;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  const gif = GIFEncoder();
+  for (let i = 0; i < FRAMES; i++) {
+    progress(`Making frame ${i + 1} of ${FRAMES}…`);
+    draw(ctx, o, i / FRAMES, false);
+    const data = ctx.getImageData(0, 0, 512, 512).data;
+    const palette = quantize(data, 256, { format: "rgba4444", oneBitAlpha: true });
+    const index = applyPalette(data, palette, "rgba4444");
+    const ti = palette.findIndex(p => p[3] === 0);
+    gif.writeFrame(index, 512, 512, { palette, delay: FRAME_MS, transparent: ti >= 0, transparentIndex: Math.max(0, ti), dispose: 2 });
+    await tick();
+  }
+  gif.finish();
+  return gif.bytes();
+}
+
+let downloads = null;
+(async () => { try { downloads = await window.claude?.use?.("downloads"); } catch { downloads = null; } })();
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = $("status"), btn = $("save");
+  btn.disabled = true;
+  const o = opts();
+  addRecent(o.name);
+  const safe = (o.name.trim() || "sticker").replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, "-");
+  let data, ext;
+  try {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 512;
+    draw(cv.getContext("2d"), o, 0);
+    let b = await toBlob(cv, "image/webp", 0.92); ext = "webp";
+    if (!b || b.type !== "image/webp") { b = await toBlob(cv, "image/png"); ext = "png"; }
+    data = new Uint8Array(await b.arrayBuffer());
+  } catch (err) {
+    status.textContent = "Couldn’t make the animation. Try a shorter name, or try again.";
+    btn.disabled = false; return;
+  }
+  const filename = `shubho-bijoya-${safe}.${ext}`;
+  if (!downloads) {
+    const url = URL.createObjectURL(new Blob([data], { type: ext === "webp" ? "image/webp" : "image/png" }));
+    const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    status.textContent = `Saved ${filename} (${Math.round(data.length / 1024)} KB)`;
+    btn.disabled = false; return;
+  }
+  status.textContent = "Waiting for you to confirm…";
+  try {
+    await downloads.save({ filename, data: new Blob([data]) });
+    status.textContent = `Saved ${filename} (${Math.round(data.length / 1024)} KB)`;
+  } catch (err) {
+    const code = err && err.code;
+    status.textContent = code === "declined" ? "Not saved." :
+      code === "rate_limited" ? "A save prompt is already open. Try again in a moment." :
+      "Saving isn’t available here. Open this page in the Claude app or claude.ai.";
+  } finally { btn.disabled = false; }
+});
+
+showRecent();
+if (reduce) frame(0); else requestAnimationFrame(frame);
+if (document.fonts) {
+  Promise.all([
+    document.fonts.load(`800 40px "Noto Serif Bengali"`, "শুভ বিজয়া দীপক"),
+    document.fonts.load(`600 22px "Noto Serif Bengali"`, "অনুপ"),
+    document.fonts.load(`600 22px "Hind Siliguri"`, "আসছে বছর"),
+  ]).then(render, render);
+}
+</script>
+
+</body></html>
