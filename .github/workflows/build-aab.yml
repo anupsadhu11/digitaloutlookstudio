@@ -22,8 +22,11 @@ jobs:
         run: |
           chmod +x gradlew
           mkdir -p out
-          set -o pipefail
-          ./gradlew --no-daemon bundleRelease 2>&1 | tee out/build.log
+          for i in 1 2 3 4; do
+            if ./gradlew --no-daemon -Dorg.gradle.internal.http.connectionTimeout=60000 -Dorg.gradle.internal.repository.max.retries=6 -Dorg.gradle.internal.repository.initial.backoff=2000 bundleRelease > out/build.log 2>&1; then echo ok; exit 0; fi
+            echo "attempt $i failed"; tail -5 out/build.log; sleep 60
+          done
+          exit 1
       - name: Save result to branch
         if: always()
         run: |
