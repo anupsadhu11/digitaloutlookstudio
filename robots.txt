@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /img/send.html
+
+Sitemap: https://digitaloutlookstudio.com/sitemap.xml
