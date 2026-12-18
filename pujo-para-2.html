@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pujo Para 2 · Ashtami Mela × Kolkata Dada</title>
+<meta name="description" content="A free Bengali Durga Puja game. It's Ashtami night at the para mela: catch Kolkata Dada's sweets in Bablu's basket, dodge the green chillies and bring Thakuma ten sandesh.">
+<meta name="claude:search" content="A short playable Durga Puja catch game set at the Ashtami night mela in a Kolkata para. You play Bablu with a basket, catching rosogolla, sandesh, jilipi and phuchka that Kolkata Dada tosses from his stall, avoiding green chillies, and collecting ten sandesh for Thakuma. Bengali and English text, playable by finger drag, mouse or arrow keys.">
+<meta property="og:title" content="Pujo Para 2 · Ashtami Mela: play free">
+<meta property="og:description" content="Catch Kolkata Dada's sweets, dodge the chillies and bring Thakuma ten sandesh! A free Bengali pujo game for phone and computer.">
+<meta property="og:image" content="https://digitaloutlookstudio.com/img/pujo-para-2/pujo-para-2-ashtami-mela.png">
+<meta property="og:url" content="https://digitaloutlookstudio.com/pujo-para-2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#140821;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+body{font-family:'Baloo Da 2','Noto Sans Bengali',system-ui,sans-serif;color:#fff}
+canvas{display:block;width:100vw;height:100vh;height:100dvh}
+#mute{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,214,90,.7);background:rgba(40,10,40,.6);color:#ffd65a;font:700 15px 'Baloo Da 2',sans-serif;z-index:3}
+#end{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(20,5,25,.6);z-index:4;overflow:auto}
+#end.on{display:flex}
+.card{width:min(460px,100%);background:#5a1a6e;border:4px solid #ffd65a;border-radius:24px;padding:22px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);margin:auto}
+.card h2{font-size:36px;line-height:1.05;color:#ffd65a}
+.card .en{color:#ffe9c7;font-size:16px;line-height:1.3;margin-top:4px}
+.card .sc{font-size:22px;margin:12px 0 4px}
+.card .sc b{color:#ffd65a;font-size:30px}
+.card p.cta{margin:10px 0 14px;font-size:17px;line-height:1.35;color:#fff3dc}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{min-height:46px;padding:10px 18px;border-radius:14px;border:0;font:700 17px 'Baloo Da 2',sans-serif;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.btn.y{background:#ffd65a;color:#4a0b4c}
+.btn.g{background:#25d366;color:#05371b}
+.btn.o{background:transparent;color:#ffd65a;border:2px solid #ffd65a}
+.card small{display:block;margin-top:14px;color:#f2cfff;font-size:13px}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Pujo Para 2, Ashtami Mela game"></canvas>
+<button id="mute" aria-label="Sound on or off">♪</button>
+<div id="end"><div class="card" id="card"></div></div>
+<script>
+{
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const FONT = "'Baloo Da 2','Noto Sans Bengali',system-ui,sans-serif";
+const BH = 760, GROUND = 650;
+const BN = '০১২৩৪৫৬৭৮৯';
+const bnum = n => String(n).replace(/\d/g, d => BN[d]);
+let W = 0, H = 0, S = 1, VW = 0, VH = 0, OY = 0, dpr = 1, FX0 = 0, FX1 = 0;
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  S = Math.min(H / BH, W / 380);
+  VW = W / S; VH = H / S; OY = VH - BH;
+  const fw = Math.min(VW, 640); FX0 = (VW - fw) / 2 + 30; FX1 = (VW + fw) / 2 - 30;
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- sound, made in the browser ---------- */
+let AC = null, muted = false, master = null;
+function audio() {
+  if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => {}); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = .55; master.connect(AC.destination); } catch (e) { AC = null; }
+}
+function env(g, t, a, d, v) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function bass(t, v = .9) { if (!AC || muted) return; const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(70, t + .12); env(g, t, .004, .4, v); o.connect(g).connect(master); o.start(t); o.stop(t + .5); }
+let NB = null;
+function noise() { if (NB) return NB; NB = AC.createBuffer(1, AC.sampleRate * .3, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return NB; }
+function stick(t, v = .5) { if (!AC || muted) return; const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noise(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 1.2; env(g, t, .002, .08, v); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + .12); const o = AC.createOscillator(), g2 = AC.createGain(); o.frequency.value = 430; env(g2, t, .002, .09, v * .5); o.connect(g2).connect(master); o.start(t); o.stop(t + .12); }
+function kashor(t, v = .25) { if (!AC || muted) return; [812, 1307, 2011, 2783].forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = f; env(g, t, .003, .7, v / (i + 1)); o.connect(g).connect(master); o.start(t); o.stop(t + .8); }); }
+function shankh(t, d = 1.4) { if (!AC || muted) return; const o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), f = AC.createBiquadFilter(); o.type = 'sawtooth'; o2.type = 'sine'; o.frequency.setValueAtTime(320, t); o.frequency.linearRampToValueAtTime(338, t + .4); o2.frequency.value = 5.5; const vg = AC.createGain(); vg.gain.value = 2; o2.connect(vg).connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 1400; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .25); g.gain.setValueAtTime(.22, t + d - .4); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(f).connect(g).connect(master); o.start(t); o2.start(t); o.stop(t + d); o2.stop(t + d); }
+function blip(f1, f2, d = .12, v = .18, type = 'square') { if (!AC || muted) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); env(g, t, .005, d, v); o.connect(g).connect(master); o.start(t); o.stop(t + d + .05); }
+function sizzle() { if (!AC || muted) return; const t = AC.currentTime, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = noise(); f.type = 'highpass'; f.frequency.value = 3000; env(g, t, .01, .28, .3); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + .3); blip(500, 160, .3, .14, 'sawtooth'); }
+const PAT = 'D-tDt-ttD-tDtDtt'; let loopStep = 0, loopNext = 0, loopOn = false, loopVol = .35, bpm = 120;
+function loopTick() {
+  if (!AC || !loopOn) return;
+  const step = 60 / bpm / 2;
+  if (loopNext < AC.currentTime) loopNext = AC.currentTime + .05;
+  while (loopNext < AC.currentTime + .2) {
+    const c = PAT[loopStep % PAT.length], acc = loopStep % 4 === 0 ? 1 : .7;
+    if (c === 'D') bass(loopNext, .7 * loopVol * acc); else if (c === 't') stick(loopNext, .45 * loopVol * acc);
+    if (loopStep % 8 === 0) kashor(loopNext, .12 * loopVol);
+    loopNext += step; loopStep++;
+  }
+}
+const muteB = document.getElementById('mute');
+muteB.onclick = e => { e.stopPropagation(); audio(); muted = !muted; muteB.textContent = muted ? '✕' : '♪'; };
+
+/* ---------- input: drag, mouse or keys ---------- */
+const keys = { l: 0, r: 0 }; let target = null, tapEdge = false, touchUI = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+function toX(e) { return e.clientX / S; }
+cv.addEventListener('pointerdown', e => { audio(); if (e.pointerType !== 'mouse') touchUI = true; tapEdge = true; if (st === 'play') target = toX(e); cv.setPointerCapture?.(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (st !== 'play') return; if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) target = toX(e); });
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (['ArrowLeft', 'a', 'A'].includes(k)) { keys.l = 1; target = null; }
+  if (['ArrowRight', 'd', 'D'].includes(k)) { keys.r = 1; target = null; }
+  if ((k === 'Enter' || k === ' ') && !e.repeat) tapEdge = true;
+  if (k.startsWith('Arrow') || k === ' ') e.preventDefault();
+  audio();
+});
+addEventListener('keyup', e => {
+  const k = e.key;
+  if (['ArrowLeft', 'a', 'A'].includes(k)) keys.l = 0;
+  if (['ArrowRight', 'd', 'D'].includes(k)) keys.r = 0;
+});
+
+/* ---------- game state ---------- */
+const TOTAL = 45, ORDER = 10;
+const KINDS = {
+  roso: { pts: 10, bn: 'রসগোল্লা' }, sandesh: { pts: 15, bn: 'সন্দেশ' }, jilipi: { pts: 10, bn: 'জিলিপি' },
+  phuchka: { pts: 10, bn: 'ফুচকা' }, lotus: { pts: 50, bn: 'সোনার পদ্ম' }, lanka: { pts: 0, bn: 'লঙ্কা' }
+};
+let P, D, items, parts, msgs, st = 'title', clock, score, hearts, combo, bestCombo, sandesh, spawnT, slowT, jhalT, dlg, dlgI, best = 0, orderDone, endTimer;
+try { best = +localStorage.getItem('pujoPara2Best') || 0; } catch (e) {}
+const LINES = {
+  intro: [
+    ['কলকাতা দাদা', 'অষ্টমীর মেলায় স্বাগত, বাবলু! আমি দোকান থেকে মিষ্টি ছুড়ব, তুই ঝুড়িতে ধর।', "Welcome to the Ashtami mela, Bablu! I'll toss sweets from my stall. Catch them in your basket."],
+    ['ঠাকুমা', 'বাবলু, আমার জন্য দশটা সন্দেশ আনিস কিন্তু! হাবলু সব খেয়ে নেবে।', 'Bablu, bring me ten sandesh! Otherwise Hablu will eat them all.'],
+    ['কলকাতা দাদা', 'সাবধান! সবুজ লঙ্কা ধরলে ঝাল লাগবে। তিনবার ঝাল খেলে খেলা শেষ। আঙুল টেনে ঝুড়ি সরাও।', 'Careful! Green chillies are hot. Three of them and the game ends. Drag your finger to move the basket.']
+  ]
+};
+function reset() {
+  P = { x: VW / 2, vx: 0, tilt: 0, catchT: 0 };
+  D = { x: VW / 2, tx: VW / 2, throwT: 0 };
+  items = []; parts = []; msgs = [];
+  clock = 0; score = 0; hearts = 3; combo = 0; bestCombo = 0; sandesh = 0; spawnT = .6; slowT = 0; jhalT = 0; orderDone = false; endTimer = 0;
+}
+function say(set, then) { dlg = { lines: LINES[set], then }; dlgI = 0; st = 'dlg'; blip(600, 900, .08, .1); }
+function pop(x, y, t, c = '#ffd65a', size = 24) { msgs.push({ x, y, t, c, a: 1.3, size }); }
+function burst(x, y, c, n = 14) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 80 + Math.random() * 220; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 140, c, a: 1 }); } }
+
+function pickKind(p) {
+  const r = Math.random();
+  const chilli = .14 + p * .16;
+  if (r < chilli) return 'lanka';
+  if (r < chilli + .035) return 'lotus';
+  const need = !orderDone ? .38 : .22;
+  if (r < chilli + .035 + need) return 'sandesh';
+  return ['roso', 'jilipi', 'phuchka'][Math.random() * 3 | 0];
+}
+function spawn(p) {
+  const k = pickKind(p);
+  const x = FX0 + Math.random() * (FX1 - FX0);
+  D.tx = x; D.throwT = .35;
+  const sp = 190 + p * 210 + Math.random() * 60;
+  items.push({ k, x: D.x, y: OY + 205, tx: x, vy: -120, sp, rot: Math.random() * 6, vr: (Math.random() - .5) * 6, t: 0 });
+}
+
+/* ---------- update ---------- */
+let T = 0, last = performance.now();
+function update(dt) {
+  T += dt; loopTick();
+  for (const q of parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 520 * dt; q.a -= dt * 1.2; }
+  parts = parts.filter(q => q.a > 0);
+  for (const m of msgs) { m.y -= 40 * dt; m.a -= dt; }
+  msgs = msgs.filter(m => m.a > 0);
+  if (st === 'title') { if (tapEdge) { tapEdge = false; reset(); say('intro', startPlay); } return; }
+  if (st === 'dlg') { if (tapEdge) { tapEdge = false; blip(700, 1000, .06, .1); dlgI++; if (dlgI >= dlg.lines.length) dlg.then(); } return; }
+  tapEdge = false;
+  if (st === 'play') play(dt);
+  else if (st === 'over') { endTimer -= dt; D.x += (VW / 2 - D.x) * dt * 3; if (endTimer <= 0 && st === 'over') { st = 'card'; showEnd(); } }
+}
+function startPlay() { st = 'play'; loopOn = true; loopVol = .35; bpm = 120; target = null; }
+function play(dt) {
+  const slow = slowT > 0 ? .5 : 1;
+  clock += dt; slowT -= dt; jhalT -= dt;
+  const p = Math.min(1, clock / TOTAL);
+  bpm = 120 + p * 30;
+  // move basket
+  const speed = 620;
+  if (target != null) { const dx = target - P.x; P.vx = Math.max(-1, Math.min(1, dx / 40)) * speed * Math.min(1, Math.abs(dx) / 12 + .2); if (Math.abs(dx) < 2) P.vx = 0; }
+  else P.vx = (keys.r - keys.l) * speed;
+  if (jhalT > 0) P.vx *= .55;
+  P.x = Math.max(FX0, Math.min(FX1, P.x + P.vx * dt));
+  P.tilt += ((P.vx / speed) * .25 - P.tilt) * dt * 10;
+  P.catchT -= dt;
+  // Dada walks along the stall roof
+  D.x += (D.tx - D.x) * Math.min(1, dt * 5);
+  D.throwT -= dt;
+  spawnT -= dt;
+  if (spawnT <= 0) { spawn(p); spawnT = (1.0 - p * .55) * (0.75 + Math.random() * .5); if (p > .5 && Math.random() < .25) setTimeout(() => st === 'play' && spawn(p), 220); }
+  const bx = P.x, by = OY + GROUND - 140;
+  for (const it of items) {
+    it.t += dt;
+    // arc from Dada's hand to its lane, then fall
+    if (it.t < .4) { it.x += (it.tx - it.x) * Math.min(1, dt * 8); it.y += it.vy * dt; it.vy += 600 * dt; }
+    else { it.x += (it.tx - it.x) * Math.min(1, dt * 8); it.y += it.sp * slow * dt; }
+    it.rot += it.vr * dt;
+    if (!it.done && it.y > by - 20 && it.y < by + 26 && Math.abs(it.x - bx) < 58) { it.done = 1; caught(it); }
+    if (!it.done && it.y > OY + GROUND + 10) { it.done = 1; if (it.k !== 'lanka') { combo = 0; burst(it.x, it.y - 10, 'rgba(255,255,255,.6)', 5); } }
+  }
+  items = items.filter(it => !it.done);
+  if (clock >= TOTAL) finish(true);
+}
+function caught(it) {
+  const k = it.k;
+  if (k === 'lanka') {
+    hearts--; combo = 0; jhalT = 1.2; sizzle(); burst(it.x, it.y, '#3fbf3f', 16);
+    pop(it.x, it.y - 30, 'উফ্‌ ঝাল! Too hot!', '#ff8a6a', 24);
+    if (hearts <= 0) finish(false);
+    return;
+  }
+  combo++; bestCombo = Math.max(bestCombo, combo);
+  const mult = combo >= 15 ? 3 : combo >= 7 ? 2 : 1;
+  const pts = KINDS[k].pts * mult;
+  score += pts; P.catchT = .25;
+  if (k === 'sandesh') {
+    sandesh++;
+    if (sandesh === ORDER && !orderDone) { orderDone = true; score += 100; const t = AC ? AC.currentTime : 0; shankh(t + .05, 1.2); pop(P.x, OY + 330, 'ঠাকুমা খুশি! +১০০', '#9dff8a', 30); pop(P.x, OY + 362, "Thakuma's order done!", '#d8ffd0', 18); }
+  }
+  if (k === 'lotus') { slowT = 3; kashor(AC ? AC.currentTime : 0, .4); pop(it.x, it.y - 56, 'সব ধীরে! Slow-mo', '#ffd65a', 20); }
+  blip(k === 'lotus' ? 700 : 880, k === 'lotus' ? 1400 : 1320, .09, .14, 'triangle');
+  if (combo === 7 || combo === 15) { pop(P.x, OY + 400, combo === 7 ? 'দারুণ! ×২' : 'অসাধারণ! ×৩', '#7fdcff', 28); kashor(AC ? AC.currentTime : 0, .3); }
+  burst(it.x, it.y, k === 'lotus' ? '#ffd65a' : '#fff3c0', k === 'lotus' ? 22 : 8);
+  pop(it.x, it.y - 30, '+' + bnum(pts));
+}
+function finish(ok) {
+  st = 'over'; endTimer = 1.6; items = [];
+  if (ok) { loopVol = .7; const t = AC ? AC.currentTime : 0; shankh(t + .1, 2); kashor(t + .1, .4); burst(VW / 2, OY + 300, '#ffd65a', 40); }
+  else { loopOn = false; blip(400, 100, .6, .2, 'sawtooth'); }
+  P.ok = ok;
+  const total = score;
+  if (total > best) { best = total; try { localStorage.setItem('pujoPara2Best', best); } catch (e) {} }
+}
+const SHARE = 'https://digitaloutlookstudio.com/pujo-para-2';
+function showEnd() {
+  loopOn = false;
+  const ok = P.ok, card = document.getElementById('card');
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(`অষ্টমীর মেলায় কলকাতা দাদার মিষ্টি ধরে আমি ${score} পেয়েছি! তুমি পারবে? ফ্রি খেলো: ${SHARE}`);
+  const order = orderDone ? 'ঠাকুমা দশটা সন্দেশ পেয়েছেন!' : `ঠাকুমা পেলেন ${bnum(sandesh)}/১০ সন্দেশ`;
+  const orderEn = orderDone ? 'Thakuma got her ten sandesh.' : `Thakuma got ${sandesh} of 10 sandesh.`;
+  card.innerHTML = (ok
+    ? `<h2>শুভ অষ্টমী!</h2><div class="en">Shubho Ashtami! The mela is a hit.</div>`
+    : `<h2>উফ্‌, কী ঝাল!</h2><div class="en">Three chillies! Have some water and try again.</div>`) +
+    `<div class="sc">স্কোর <b>${bnum(score)}</b></div><div class="en">${order} · ${orderEn}<br>Best streak ${bestCombo} · best score ${best}</div>
+    <p class="cta">কলকাতা দাদা অনলাইনেও আছে! প্যান্ডেল, খাবার, মেট্রো, যা খুশি জিজ্ঞেস করো, ফ্রি।<br><span style="font-size:14px;color:#f2d8ff">Kolkata Dada is online too. Ask him about pandals, food or the metro, free.</span></p>
+    <div class="row"><a class="btn y" href="https://dada.digitaloutlookstudio.com" target="_blank" rel="noopener">দাদার সঙ্গে চ্যাট · Chat with Dada</a></div>
+    <div class="row" style="margin-top:10px"><button class="btn o" id="again">আবার খেলো · Play again</button><a class="btn g" href="${wa}" target="_blank" rel="noopener">WhatsApp-এ শেয়ার</a></div>
+    <div class="row" style="margin-top:10px"><a class="btn o" href="https://digitaloutlookstudio.com/pujo-para">পর্ব ১: ষষ্ঠী খেলো · Play part 1</a></div>
+    <small>Made by Digital Outlook Studio, Kolkata · <a href="https://digitaloutlookstudio.com/play.html" target="_blank" rel="noopener" style="color:#ffd65a">more games</a></small>`;
+  document.getElementById('end').classList.add('on');
+  document.getElementById('again').onclick = () => { document.getElementById('end').classList.remove('on'); audio(); reset(); startPlay(); };
+}
+
+/* ---------- drawing ---------- */
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+function circ(x, y, r, c) { cx.fillStyle = c; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill(); }
+function txt(s, x, y, size, c, align = 'center', weight = 700, stroke) {
+  cx.font = `${weight} ${size}px ${FONT}`; cx.textAlign = align; cx.textBaseline = 'middle';
+  if (stroke) { cx.lineWidth = size / 6; cx.strokeStyle = stroke; cx.lineJoin = 'round'; cx.strokeText(s, x, y); }
+  cx.fillStyle = c; cx.fillText(s, x, y);
+}
+function person(x, y, o) { // feet at x,y
+  const { kurta, skin = '#c68c64', h = 1, hair = 'short', face = 1, arm = 0 } = o;
+  cx.save(); cx.translate(x, y); cx.scale(face * h, h);
+  cx.strokeStyle = o.pants || '#2c2c4a'; cx.lineWidth = 9; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(-6, -32); cx.lineTo(-7, -2); cx.moveTo(6, -32); cx.lineTo(7, -2); cx.stroke();
+  if (o.saree) { cx.fillStyle = o.saree; cx.beginPath(); cx.moveTo(-18, -62); cx.lineTo(18, -62); cx.lineTo(24, 0); cx.lineTo(-24, 0); cx.fill(); cx.fillStyle = '#c4122f'; cx.fillRect(-24, -6, 48, 6); }
+  cx.fillStyle = kurta; rr(-17, -68, 34, 44, 9); cx.fill();
+  if (o.saree) { cx.strokeStyle = '#c4122f'; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(-15, -66); cx.lineTo(14, -30); cx.stroke(); }
+  cx.strokeStyle = kurta; cx.lineWidth = 8;
+  if (o.hold) { cx.beginPath(); cx.moveTo(-14, -62); cx.lineTo(-30, -104); cx.moveTo(14, -62); cx.lineTo(30, -104); cx.stroke(); circ(-30, -106, 4.5, skin); circ(30, -106, 4.5, skin); }
+  else { cx.beginPath(); cx.moveTo(-14, -62); cx.lineTo(-20, -36); cx.moveTo(14, -62); cx.lineTo(arm ? 28 : 20, arm ? -92 : -36); cx.stroke(); circ(-20, -34, 4.5, skin); circ(arm ? 28 : 20, arm ? -94 : -34, 4.5, skin); }
+  if (o.gamchha) { cx.fillStyle = '#eb6e1e'; cx.fillRect(-17, -68, 8, 30); cx.fillStyle = '#fff'; cx.fillRect(-17, -58, 8, 3); cx.fillRect(-17, -48, 8, 3); }
+  circ(0, -84, 15, skin);
+  cx.fillStyle = o.white ? '#e8e8e8' : '#1d1515';
+  cx.beginPath(); cx.arc(0, -86, 16, Math.PI * 1.05, Math.PI * 1.95); cx.fill();
+  if (hair === 'knot') circ(2, -102, 6, '#1d1515');
+  if (hair === 'bun') circ(-13, -90, 8, o.white ? '#e8e8e8' : '#1d1515');
+  if (o.grey) circ(-14, -82, 5, '#cfcfcf');
+  if (o.glasses) { cx.strokeStyle = '#222'; cx.lineWidth = 2; cx.beginPath(); cx.arc(6, -86, 5, 0, 6.283); cx.stroke(); cx.beginPath(); cx.moveTo(-4, -87); cx.lineTo(1, -86); cx.stroke(); }
+  circ(6, -86, 2.2, '#111');
+  if (o.mous) { cx.fillStyle = '#1d1515'; cx.fillRect(2, -79, 11, 3); }
+  else if (o.ouch) { circ(7, -78, 3.5, '#7a1a1a'); }
+  else { cx.strokeStyle = '#7a2a2a'; cx.lineWidth = 2; cx.beginPath(); cx.arc(6, -80, 4, .2, 2.4); cx.stroke(); }
+  if (o.bindi) circ(9, -92, 1.8, '#d01030');
+  cx.restore();
+}
+// sweets
+function roso(x, y, s = 1) { circ(x, y, 13 * s, '#fffaf0'); circ(x - 4 * s, y - 4 * s, 4 * s, '#fff'); cx.strokeStyle = 'rgba(200,160,80,.7)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(x, y, 13 * s, .3, 2.6); cx.stroke(); }
+function sandeshI(x, y, s = 1) { cx.fillStyle = '#f6e2b0'; cx.beginPath(); cx.ellipse(x, y + 3 * s, 16 * s, 10 * s, 0, 0, 6.283); cx.fill(); cx.fillStyle = '#fbefcc'; cx.beginPath(); cx.ellipse(x, y - 1 * s, 13 * s, 7 * s, 0, 0, 6.283); cx.fill(); circ(x, y - 2 * s, 3 * s, '#e0912a'); cx.strokeStyle = '#d9b46a'; cx.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const a = i * 1.047; cx.beginPath(); cx.moveTo(x + Math.cos(a) * 5 * s, y - 1 * s + Math.sin(a) * 3 * s); cx.lineTo(x + Math.cos(a) * 11 * s, y - 1 * s + Math.sin(a) * 6 * s); cx.stroke(); } }
+function jilipiI(x, y, s = 1) { cx.strokeStyle = '#f08a12'; cx.lineWidth = 5 * s; cx.lineCap = 'round'; cx.beginPath(); for (let a = 0; a < 12; a += .3) { const r = 2 * s + a * 1.15 * s; const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r; a ? cx.lineTo(px, py) : cx.moveTo(px, py); } cx.stroke(); cx.strokeStyle = 'rgba(255,230,120,.7)'; cx.lineWidth = 1.5 * s; cx.stroke(); }
+function phuchkaI(x, y, s = 1) { cx.fillStyle = '#d9a04a'; cx.beginPath(); cx.arc(x, y + 2 * s, 14 * s, Math.PI * 1.05, Math.PI * 1.95, true); cx.fill(); cx.beginPath(); cx.ellipse(x, y, 14 * s, 13 * s, 0, 0, 6.283); cx.fill(); cx.fillStyle = '#7a4a1a'; cx.beginPath(); cx.ellipse(x, y - 4 * s, 6 * s, 3 * s, 0, 0, 6.283); cx.fill(); cx.fillStyle = 'rgba(255,240,200,.5)'; cx.beginPath(); cx.ellipse(x - 5 * s, y + 3 * s, 3 * s, 5 * s, .4, 0, 6.283); cx.fill(); }
+function lotusI(x, y, s = 1) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.shadowColor = '#ffd65a'; cx.shadowBlur = 16; for (let i = -2; i <= 2; i++) { cx.save(); cx.rotate(i * .38); cx.fillStyle = i % 2 ? '#ffe27a' : '#ffc93c'; cx.beginPath(); cx.ellipse(0, -10, 7, 15, 0, 0, 6.283); cx.fill(); cx.restore(); } cx.shadowBlur = 0; circ(0, 0, 5, '#fff3b0'); cx.restore(); }
+function lankaI(x, y, s = 1) { cx.save(); cx.translate(x, y); cx.scale(s, s); cx.fillStyle = '#2fa83a'; cx.beginPath(); cx.moveTo(-4, -16); cx.quadraticCurveTo(10, -4, 4, 18); cx.quadraticCurveTo(-2, 4, -10, -12); cx.closePath(); cx.fill(); cx.fillStyle = 'rgba(255,255,255,.35)'; cx.fillRect(-4, -8, 2, 12); cx.strokeStyle = '#1d6b24'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(-7, -14); cx.lineTo(-8, -22); cx.stroke(); cx.restore(); }
+function heart(x, y, c) { cx.fillStyle = c; cx.beginPath(); cx.moveTo(x, y + 8); cx.bezierCurveTo(x - 14, y - 2, x - 7, y - 12, x, y - 5); cx.bezierCurveTo(x + 7, y - 12, x + 14, y - 2, x, y + 8); cx.fill(); }
+const DRAW = { roso, sandesh: sandeshI, jilipi: jilipiI, phuchka: phuchkaI, lotus: lotusI, lanka: lankaI };
+
+function sky() {
+  const g = cx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, '#0f0630'); g.addColorStop(.6, '#3a1250'); g.addColorStop(1, '#6a1a4a');
+  cx.fillStyle = g; cx.fillRect(0, 0, VW, VH);
+  for (let i = 0; i < 60; i++) { const tw = .5 + .5 * Math.sin(T * 2 + i); cx.globalAlpha = .3 + tw * .5; circ((i * 137.5) % VW, (i * 89) % (OY + 260), 1.3, '#fff'); } cx.globalAlpha = 1;
+  circ(VW * .82, OY + 70, 26, '#fff4cf'); circ(VW * .82 + 9, OY + 64, 24, '#25103f');
+}
+function wheel(x, y, r) { // nagordola, the giant wheel
+  cx.strokeStyle = '#9a7ad6'; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(x - r * .6, y + r * 1.25); cx.lineTo(x, y); cx.lineTo(x + r * .6, y + r * 1.25); cx.stroke();
+  cx.strokeStyle = 'rgba(255,214,90,.8)'; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.stroke();
+  const n = 10, a0 = T * .35;
+  for (let i = 0; i < n; i++) {
+    const a = a0 + i * 6.283 / n, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+    cx.strokeStyle = 'rgba(255,214,90,.45)'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(px, py); cx.stroke();
+    cx.fillStyle = ['#ff6b6b', '#7fdcff', '#9dff8a', '#ffd65a', '#f48fb1'][i % 5]; rr(px - 9, py + 2, 18, 14, 4); cx.fill();
+    circ(px, py, 3, (Math.sin(T * 6 + i) > 0) ? '#fff' : '#ffd65a');
+  }
+  circ(x, y, 7, '#ffd65a');
+}
+function pandalBack(x, y) {
+  cx.fillStyle = 'rgba(150,30,60,.85)'; cx.fillRect(x - 90, y - 150, 180, 150);
+  [['rgba(232,92,30,.9)', 230, -190], ['rgba(247,161,47,.9)', 190, -225]].forEach(([c, w, dy]) => { cx.fillStyle = c; cx.beginPath(); cx.moveTo(x - w / 2, y + dy + 50); cx.lineTo(x, y + dy - 20); cx.lineTo(x + w / 2, y + dy + 50); cx.fill(); });
+  const glow = .75 + .25 * Math.sin(T * 3); cx.fillStyle = `rgba(255,${200 + 40 * glow | 0},130,1)`; rr(x - 45, y - 110, 90, 110, [45, 45, 0, 0]); cx.fill();
+  txt('শুভ অষ্টমী', x, y - 132, 18, '#ffd65a', 'center', 800, '#5a0a1a');
+}
+function lights(y0, off) {
+  for (let i = -1; i < VW / 220 + 2; i++) {
+    const x0 = i * 220 + off;
+    cx.strokeStyle = 'rgba(30,10,30,.7)'; cx.lineWidth = 1.5; cx.beginPath();
+    for (let k = 0; k <= 10; k++) { const x = x0 + k * 22, y = y0 + Math.sin(k / 10 * Math.PI) * 26; k ? cx.lineTo(x, y) : cx.moveTo(x, y); }
+    cx.stroke();
+    for (let k = 0; k <= 10; k++) { const x = x0 + k * 22, y = y0 + Math.sin(k / 10 * Math.PI) * 26 + 5; const on = Math.sin(T * 5 + k + i) > -.3; circ(x, y, on ? 4 : 3, on ? ['#ffd65a', '#ff6b6b', '#7fdcff', '#9dff8a'][(k + i + 8) % 4] : 'rgba(90,60,60,.8)'); }
+  }
+}
+function stalls() {
+  const y = OY + GROUND - 40;
+  const cols = ['#c4122f', '#1e7a8c', '#e07b16', '#7a2aa0', '#2a8a3a'];
+  for (let i = 0, x = -40; x < VW + 40; i++, x += 150) {
+    cx.fillStyle = 'rgba(40,15,40,.9)'; cx.fillRect(x + 10, y - 110, 120, 110);
+    cx.fillStyle = cols[i % cols.length]; cx.beginPath(); cx.moveTo(x, y - 110); cx.lineTo(x + 140, y - 110); cx.lineTo(x + 125, y - 145); cx.lineTo(x + 15, y - 145); cx.fill();
+    cx.fillStyle = '#fff'; for (let k = 0; k < 7; k++) if (k % 2) cx.fillRect(x + 15 + k * 16, y - 145, 16, 35);
+    cx.fillStyle = 'rgba(255,220,140,.85)'; cx.fillRect(x + 20, y - 98, 100, 60);
+    const kind = i % 4;
+    if (kind === 0) { for (let k = 0; k < 5; k++) circ(x + 34 + k * 18, y - 70 - (k % 2) * 8, 8, ['#ff6b6b', '#7fdcff', '#ffd65a', '#9dff8a', '#f48fb1'][k]); txt('বেলুন', x + 70, y - 22, 14, '#fff', 'center', 700); }
+    else if (kind === 1) { for (let k = 0; k < 4; k++) phuchkaI(x + 36 + k * 22, y - 66, .6); txt('ফুচকা', x + 70, y - 22, 14, '#fff', 'center', 700); }
+    else if (kind === 2) { for (let k = 0; k < 4; k++) jilipiI(x + 36 + k * 22, y - 68, .55); txt('জিলিপি', x + 70, y - 22, 14, '#fff', 'center', 700); }
+    else { for (let k = 0; k < 4; k++) { cx.fillStyle = '#c98a3a'; rr(x + 28 + k * 22, y - 84, 16, 28, 4); cx.fill(); } txt('খেলনা', x + 70, y - 22, 14, '#fff', 'center', 700); }
+  }
+}
+function dadaStall() {
+  // Dada's sweet stall up top: a long roof board he walks along
+  const y = OY + 210;
+  cx.fillStyle = '#7a3a1a'; rr(FX0 - 30, y, FX1 - FX0 + 60, 18, 6); cx.fill();
+  cx.fillStyle = '#ffd65a'; for (let x = FX0 - 20; x < FX1 + 20; x += 26) circ(x, y + 22, 5, ((x / 26 | 0) + (T * 3 | 0)) % 2 ? '#ffd65a' : '#ff6b6b');
+  // signboard
+  const sw = 250, sx = VW / 2 - sw / 2, sy = y - 128;
+  cx.fillStyle = '#c4122f'; rr(sx, sy, sw, 40, 10); cx.fill(); cx.strokeStyle = '#ffd65a'; cx.lineWidth = 3; cx.stroke();
+  txt('দাদার মিষ্টিমুখ', VW / 2, sy + 20, 22, '#ffd65a', 'center', 800);
+  // Dada
+  const thrown = D.throwT > 0;
+  person(D.x, y, { kurta: '#f4f1e8', pants: '#f4f1e8', h: 1.15, face: D.tx < D.x ? -1 : 1, mous: 1, glasses: 1, grey: 1, gamchha: 1, arm: thrown || st === 'over' && (T % .5 < .25) });
+  // handi of sweets beside him
+  cx.fillStyle = '#a0522d'; cx.beginPath(); cx.ellipse(D.x - 34, y - 14, 16, 14, 0, 0, 6.283); cx.fill(); circ(D.x - 38, y - 26, 5, '#fffaf0'); circ(D.x - 30, y - 27, 5, '#f6e2b0');
+}
+function basket(x, y, tilt) {
+  cx.save(); cx.translate(x, y); cx.rotate(tilt);
+  cx.fillStyle = '#b07a3a'; cx.beginPath(); cx.moveTo(-54, -16); cx.lineTo(54, -16); cx.lineTo(42, 24); cx.lineTo(-42, 24); cx.closePath(); cx.fill();
+  cx.strokeStyle = '#7a4f20'; cx.lineWidth = 2; for (let k = -40; k <= 40; k += 13) { cx.beginPath(); cx.moveTo(k, -16); cx.lineTo(k * .8, 24); cx.stroke(); }
+  for (let k = -6; k < 24; k += 9) { cx.beginPath(); cx.moveTo(-52 + (k + 16) * .3, k); cx.lineTo(52 - (k + 16) * .3, k); cx.stroke(); }
+  cx.fillStyle = '#8a5a26'; rr(-58, -22, 116, 9, 4); cx.fill();
+  // how full it looks
+  const fill = Math.min(5, Math.floor(score / 80));
+  for (let i = 0; i < fill; i++) circ(-36 + i * 18, -24, 9, ['#fffaf0', '#f6e2b0', '#f08a12', '#fffaf0', '#d9a04a'][i]);
+  cx.restore();
+}
+function draw() {
+  cx.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
+  sky();
+  wheel(VW * .16, OY + 330, 95);
+  pandalBack(VW * .84, OY + GROUND - 150);
+  lights(OY + 120, (T * 8) % 220 - 220);
+  stalls();
+  // ground
+  cx.fillStyle = '#4a3040'; cx.fillRect(0, OY + GROUND - 40, VW, VH);
+  cx.fillStyle = 'rgba(255,214,90,.08)'; for (let x = 0; x < VW; x += 46) cx.fillRect(x, OY + GROUND - 40, 22, 200);
+  // crowd silhouettes
+  for (let i = 0; i < VW / 40; i++) { const x = i * 40 + 10, hh = 24 + (i * 37 % 14); cx.fillStyle = 'rgba(20,6,25,.75)'; circ(x, OY + GROUND - 38 - hh, 10, 'rgba(20,6,25,.75)'); cx.fillRect(x - 12, OY + GROUND - 36 - hh, 24, hh + 4); }
+  // Thakuma and Hablu cheering at the side
+  const sideL = Math.max(36, FX0 - 50), sideR = Math.min(VW - 36, FX1 + 50);
+  person(sideL, OY + GROUND + 30, { kurta: '#fff6e6', saree: '#fff6e6', pants: '#fff6e6', h: .95, hair: 'bun', white: 1, bindi: 0, arm: st === 'play' && orderDone ? (T % .6 < .3) : 0 });
+  cx.fillStyle = 'rgba(30,6,40,.85)'; rr(sideL - 34, OY + GROUND - 128, 68, 28, 12); cx.fill(); sandeshI(sideL - 16, OY + GROUND - 114, .6);
+  txt(`${bnum(Math.min(sandesh, ORDER))}/১০`, sideL + 12, OY + GROUND - 113, 15, orderDone ? '#9dff8a' : '#fff', 'center', 800);
+  person(sideR, OY + GROUND + 30, { kurta: '#f9cf2f', h: .85, hair: 'knot', face: -1, arm: (T % .8 < .4) });
+  dadaStall();
+  // falling things
+  for (const it of items) { cx.save(); cx.translate(it.x, it.y); cx.rotate(it.k === 'lotus' ? 0 : Math.sin(it.rot) * .5); DRAW[it.k](0, 0, 1.25); cx.restore(); }
+  // Bablu with basket
+  const by = OY + GROUND - 140;
+  person(P.x, OY + GROUND, { kurta: '#3a7bd5', h: 1.15, hold: 1, ouch: jhalT > 0, face: P.vx < -5 ? -1 : 1 });
+  basket(P.x, by + (P.catchT > 0 ? 4 : 0), P.tilt);
+  if (jhalT > 0) { for (let i = 0; i < 3; i++) { cx.globalAlpha = Math.max(0, jhalT / 1.2); circ(P.x + 18 + i * 6, OY + GROUND - 200 - ((T * 60 + i * 12) % 30), 5, 'rgba(230,230,230,.8)'); } cx.globalAlpha = 1; }
+  txt('বাবলু', P.x, OY + GROUND + 20, 15, '#fff', 'center', 700, '#2a0830');
+  for (const q of parts) { cx.globalAlpha = Math.max(0, q.a); circ(q.x, q.y, 4, q.c); } cx.globalAlpha = 1;
+  for (const m of msgs) { cx.globalAlpha = Math.min(1, m.a); txt(m.t, m.x, m.y, m.size, m.c, 'center', 800, '#2a0830'); } cx.globalAlpha = 1;
+  if (slowT > 0 && st === 'play') { cx.fillStyle = `rgba(255,214,90,${.08 + .04 * Math.sin(T * 8)})`; cx.fillRect(0, 0, VW, VH); }
+  hud();
+  if (st === 'title') title();
+  if (st === 'dlg') dialog();
+}
+function hud() {
+  if (st === 'title' || st === 'dlg') return;
+  const left = Math.max(0, Math.ceil(TOTAL - clock));
+  const hx = Math.max(10, FX0 - 30);
+  cx.fillStyle = 'rgba(30,6,40,.75)'; rr(hx, 10, 150, 50, 14); cx.fill();
+  txt('⏱ ' + bnum(left), hx + 40, 36, 26, left <= 10 && (T * 4 | 0) % 2 ? '#ff7b7b' : '#ffd65a', 'center', 800);
+  for (let i = 0; i < 3; i++) heart(hx + 92 + i * 22, 36, i < hearts ? '#ff5a7a' : 'rgba(255,255,255,.2)');
+  cx.fillStyle = 'rgba(30,6,40,.75)'; rr(hx + 158, 10, 120, 50, 14); cx.fill();
+  roso(hx + 180, 35, .8); txt(bnum(score), hx + 198, 36, 24, '#fff', 'left', 800);
+  if (combo >= 3) txt(`ধারাবাহিক ${bnum(combo)}${combo >= 15 ? ' ×৩' : combo >= 7 ? ' ×২' : ''}`, hx + 4, 74, 16, '#7fdcff', 'left', 800, '#2a0830');
+  if (st === 'play' && clock < 4) txt(touchUI ? 'আঙুল টেনে ঝুড়ি সরাও · Drag to move' : '← → বা মাউস দিয়ে ঝুড়ি সরাও · Arrows or mouse', VW / 2, OY + 470, 18, '#fff', 'center', 700, '#2a0830');
+}
+function title() {
+  cx.fillStyle = 'rgba(20,6,35,.6)'; cx.fillRect(0, 0, VW, VH);
+  const cy = OY + 250;
+  txt('পুজো পাড়া ২', VW / 2, cy - 40, Math.min(84, VW / 5), '#ffd65a', 'center', 800, '#6a1060');
+  txt('অষ্টমীর মেলা', VW / 2, cy + 22, Math.min(44, VW / 9), '#fff3dc', 'center', 800, '#3a0730');
+  txt('ASHTAMI MELA × KOLKATA DADA', VW / 2, cy + 64, Math.min(20, VW / 19), '#f2d8ff', 'center', 700, '#2a0830');
+  txt('দাদার মিষ্টি ধরো, লঙ্কা এড়াও!', VW / 2, cy + 104, Math.min(24, VW / 16), '#fff', 'center', 700, '#2a0830');
+  txt("Catch Dada's sweets, dodge the chillies", VW / 2, cy + 132, 16, '#ffe0c0', 'center', 500, '#2a0830');
+  const k = ['roso', 'sandesh', 'jilipi', 'phuchka', 'lotus'];
+  k.forEach((n, i) => DRAW[n](VW / 2 - 100 + i * 50, cy + 178 + Math.sin(T * 3 + i) * 5, 1.1));
+  cx.globalAlpha = .6 + .4 * Math.sin(T * 4); txt(touchUI ? 'খেলতে ট্যাপ করো · Tap to play' : 'Enter টেপো বা ক্লিক করো · Press Enter', VW / 2, cy + 240, 24, '#ffd65a', 'center', 800, '#2a0830'); cx.globalAlpha = 1;
+  txt('Digital Outlook Studio', VW / 2, VH - 24, 14, 'rgba(255,240,255,.7)', 'center', 600);
+}
+function wrap(s, maxW, size) { cx.font = `600 ${size}px ${FONT}`; const out = []; let line = ''; for (const w of s.split(' ')) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); return out; }
+function dialog() {
+  const [who, bnS, enS] = dlg.lines[dlgI];
+  const w = Math.min(VW - 24, 560), x = (VW - w) / 2, y = OY + 300;
+  const l1 = wrap(bnS, w - 36, 22), l2 = wrap(enS, w - 36, 15);
+  const h = 56 + l1.length * 28 + l2.length * 20 + 26;
+  cx.fillStyle = 'rgba(20,6,35,.35)'; cx.fillRect(0, 0, VW, VH);
+  cx.fillStyle = 'rgba(255,246,228,.97)'; rr(x, y, w, h, 18); cx.fill();
+  cx.strokeStyle = '#7a2aa0'; cx.lineWidth = 4; cx.stroke();
+  cx.font = `800 19px ${FONT}`; cx.fillStyle = '#7a2aa0'; rr(x + 16, y - 16, cx.measureText(who).width + 30, 32, 12); cx.fill();
+  txt(who, x + 30, y, 19, '#fff', 'left', 800);
+  l1.forEach((s, i) => txt(s, x + 18, y + 36 + i * 28, 22, '#3a0730', 'left', 600));
+  l2.forEach((s, i) => txt(s, x + 18, y + 40 + l1.length * 28 + i * 20, 15, '#6a3a5a', 'left', 500));
+  cx.globalAlpha = .6 + .4 * Math.sin(T * 5); txt(touchUI ? 'ট্যাপ ▸' : 'Enter ▸', x + w - 16, y + h - 16, 15, '#7a2aa0', 'right', 800); cx.globalAlpha = 1;
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  update(dt); draw();
+  requestAnimationFrame(frame);
+}
+reset();
+window.__pp2 = { get st() { return st; }, get score() { return score; }, get sandesh() { return sandesh; }, get hearts() { return hearts; }, get clock() { return clock; }, items: () => items, P: () => P };
+(document.fonts?.load ? document.fonts.load(`700 20px 'Baloo Da 2'`, 'পুজো') : Promise.resolve()).catch(() => {}).finally(() => requestAnimationFrame(t => { last = t; frame(t); }));
+}
+</script>
+</body>
+</html>
