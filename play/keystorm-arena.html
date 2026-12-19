@@ -206,6 +206,15 @@ section.block{margin-bottom:34px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
 }
+
+/* phones with the keyboard open: keep the word and the type box in view */
+@media (max-height: 600px) and (max-width: 820px){
+  .statrow{display:none}
+  .stage{padding-top:8px;padding-bottom:8px;min-height:0}
+  #typebox{margin-top:8px}
+  .hint{display:none}
+}
+
 </style>
 
 <div class="wrap">
@@ -294,7 +303,7 @@ section.block{margin-bottom:34px}
       <div class="word" id="word"></div>
       <div class="queue" id="queue"></div>
     </div>
-    <input id="typebox" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type the word here" aria-label="Type the word">
+    <input id="typebox" type="text" enterkeyhint="done" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type the word here" aria-label="Type the word">
     <div class="hint">Words submit automatically when correct · Esc to pause</div>
   </section>
 

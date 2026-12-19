@@ -250,6 +250,7 @@ function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w
 function circ(x, y, r, c) { cx.fillStyle = c; cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill(); }
 function txt(s, x, y, size, c, align = 'center', weight = 700, stroke) {
   cx.font = `${weight} ${size}px ${FONT}`; cx.textAlign = align; cx.textBaseline = 'middle';
+  if (align === 'center') { const w = cx.measureText(s).width, room = VW - 24; if (w > room) { size *= room / w; cx.font = `${weight} ${size}px ${FONT}`; } }
   if (stroke) { cx.lineWidth = size / 6; cx.strokeStyle = stroke; cx.lineJoin = 'round'; cx.strokeText(s, x, y); }
   cx.fillStyle = c; cx.fillText(s, x, y);
 }
