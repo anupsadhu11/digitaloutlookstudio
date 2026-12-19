@@ -1917,13 +1917,14 @@ tick();
   css.textContent = `
   #tc{position:fixed;inset:0;z-index:40;pointer-events:none;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
   #tc.on{display:block}
-  #tcStick{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,210,80,.55);pointer-events:auto;touch-action:none}
+  #tcStick{position:absolute;left:18px;bottom:calc(200px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,210,80,.55);pointer-events:auto;touch-action:none}
   #tcKnob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,210,80,.6)}
   #tcLook{position:absolute;right:0;top:0;width:60%;height:100%;pointer-events:auto;touch-action:none}
   #tcBtns{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,58px);gap:8px;pointer-events:auto}
   #tcBtns button{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,210,80,.7);background:rgba(20,20,30,.55);color:#fff;font:700 12px/1.1 system-ui,sans-serif;touch-action:none;padding:0}
   #tcBtns button.dn,#tcBtns button.lit{background:rgba(255,190,40,.75);color:#111}
-  #tcTop{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
+  #tcTop{position:absolute;right:10px;top:calc(56px + env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
+  @media (orientation:landscape){#tcStick{bottom:calc(18px + env(safe-area-inset-bottom));left:200px}}
   #tcTop button{min-width:44px;height:40px;border-radius:10px;border:1px solid rgba(255,210,80,.6);background:rgba(20,20,30,.6);color:#fff;font:700 13px system-ui,sans-serif;padding:0 10px}
   `;
   document.head.appendChild(css);
