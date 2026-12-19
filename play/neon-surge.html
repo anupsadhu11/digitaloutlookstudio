@@ -44,6 +44,8 @@ html, body {
   display: block;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+  touch-action: none;
   image-rendering: crisp-edges;
 }
 
@@ -328,6 +330,10 @@ html, body {
   border-radius: 4px;
   padding: 1px 6px;
 }
+#joy-base{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(77,243,255,.5);background:rgba(77,243,255,.08);display:none;pointer-events:none;z-index:5}
+#joy-knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(77,243,255,.55)}
+#touch-pause{position:absolute;right:10px;bottom:10px;width:48px;height:48px;border-radius:12px;border:1px solid rgba(77,243,255,.5);background:rgba(12,15,26,.75);color:#dfe6ff;font-size:18px;z-index:6;touch-action:none}
+html,body{touch-action:none;overscroll-behavior:none}
 </style>
 
 <div id="game-container">
@@ -350,6 +356,8 @@ html, body {
     </div>
   </div>
 
+  <div id="joy-base"><div id="joy-knob"></div></div>
+  <button id="touch-pause" class="hidden" aria-label="Pause">❚❚</button>
   <div id="boss-banner" class="hidden">⚠ BOSS INCOMING ⚠</div>
 
   <div id="menu-screen" class="overlay">
@@ -360,6 +368,7 @@ html, body {
       <p>Your weapon fires automatically at the nearest enemy</p>
       <p>Collect glowing orbs for XP — level up to choose upgrades</p>
       <p><b>Esc</b> — Pause</p>
+      <p><b>Phone:</b> drag anywhere to move · ❚❚ to pause</p>
     </div>
     <button id="play-btn" class="btn primary">PLAY</button>
     <p id="high-score-display"></p>
@@ -492,6 +501,32 @@ window.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
+
+/* Touch: drag anywhere on the game to move (virtual joystick). */
+const joy = { id: null, ox: 0, oy: 0, x: 0, y: 0 };
+const gameBox = document.getElementById('game-container');
+const joyBase = document.getElementById('joy-base'), joyKnob = document.getElementById('joy-knob');
+const touchPause = document.getElementById('touch-pause');
+let touchSeen = matchMedia('(pointer:coarse)').matches;
+function joyReset() { joy.id = null; joy.x = joy.y = 0; joyBase.style.display = 'none'; joyKnob.style.transform = ''; }
+gameBox.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' || state !== 'playing' || e.target.closest('button, .overlay')) return;
+  touchSeen = true; e.preventDefault();
+  const r = gameBox.getBoundingClientRect();
+  joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.x = joy.y = 0;
+  joyBase.style.left = (e.clientX - r.left) + 'px'; joyBase.style.top = (e.clientY - r.top) + 'px'; joyBase.style.display = 'block';
+  try { gameBox.setPointerCapture(e.pointerId); } catch (err) {}
+});
+gameBox.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== joy.id) return;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy), m = 45;
+  if (d > m) { dx *= m / d; dy *= m / d; }
+  joy.x = d < 6 ? 0 : dx / m; joy.y = d < 6 ? 0 : dy / m;
+  joyKnob.style.transform = `translate(${dx}px,${dy}px)`;
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => gameBox.addEventListener(t, (e) => { if (e.pointerId === joy.id) joyReset(); }));
+touchPause.addEventListener('click', () => { if (state === 'playing') pauseGame(); });
+setInterval(() => { touchPause.classList.toggle('hidden', !(touchSeen && state === 'playing')); if (state !== 'playing' && joy.id !== null) joyReset(); }, 200);
 
 /* ============================== UTIL ============================== */
 
@@ -657,8 +692,9 @@ function updatePlayer(dt) {
   if (keys.has('s') || keys.has('arrowdown')) dy += 1;
   if (keys.has('a') || keys.has('arrowleft')) dx -= 1;
   if (keys.has('d') || keys.has('arrowright')) dx += 1;
+  if (!dx && !dy && (joy.x || joy.y)) { dx = joy.x; dy = joy.y; }
   if (dx || dy) {
-    const len = Math.hypot(dx, dy);
+    const len = Math.max(1, Math.hypot(dx, dy));
     dx /= len; dy /= len;
     player.x += dx * player.speed * dt;
     player.y += dy * player.speed * dt;

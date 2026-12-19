@@ -1906,6 +1906,74 @@ updateMoney();
   if(h==='#onboard'){ go(); startJourney(ST.howrah,TIMETABLE.howrah[0]); const t=player.inTrain; t.d=t.yardOut+15000; t.speed=28; t.started=true; t.auto=true; trainCam='cab'; cabYaw=0.35; }
 }
 tick();
+
+/* ============================================================
+   TOUCH CONTROLS (phones and tablets): left stick to walk/drive,
+   drag on the right to look, buttons for the keys.
+   ============================================================ */
+(function(){
+  const coarse = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+  const css = document.createElement('style');
+  css.textContent = `
+  #tc{position:fixed;inset:0;z-index:40;pointer-events:none;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+  #tc.on{display:block}
+  #tcStick{position:absolute;left:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,210,80,.55);pointer-events:auto;touch-action:none}
+  #tcKnob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,210,80,.6)}
+  #tcLook{position:absolute;right:0;top:0;width:60%;height:100%;pointer-events:auto;touch-action:none}
+  #tcBtns{position:absolute;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,58px);gap:8px;pointer-events:auto}
+  #tcBtns button{width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,210,80,.7);background:rgba(20,20,30,.55);color:#fff;font:700 12px/1.1 system-ui,sans-serif;touch-action:none;padding:0}
+  #tcBtns button.dn,#tcBtns button.lit{background:rgba(255,190,40,.75);color:#111}
+  #tcTop{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
+  #tcTop button{min-width:44px;height:40px;border-radius:10px;border:1px solid rgba(255,210,80,.6);background:rgba(20,20,30,.6);color:#fff;font:700 13px system-ui,sans-serif;padding:0 10px}
+  `;
+  document.head.appendChild(css);
+  const tc = document.createElement('div'); tc.id = 'tc';
+  tc.innerHTML = `<div id="tcLook"></div><div id="tcStick"><div id="tcKnob"></div></div>
+   <div id="tcTop"><button data-k="KeyN">☀/🌙</button><button data-k="KeyC">Cam</button><button id="tcPause">❚❚</button></div>
+   <div id="tcBtns">
+    <button data-k="KeyT">Train<br>T</button><button data-k="KeyR">Auto<br>R</button><button data-k="KeyH">Horn<br>H</button>
+    <button data-k="KeyF">Taxi<br>F</button><button data-k="ShiftLeft" data-hold="1" id="tcRun">Run</button><button data-k="Space" data-hold="1">Jump</button>
+   </div>`;
+  document.body.appendChild(tc);
+  const key = (type, code) => dispatchEvent(new KeyboardEvent(type, { code, key: code, bubbles: true }));
+  // buttons
+  tc.querySelectorAll('#tcBtns button, #tcTop button[data-k]').forEach(b => {
+    const code = b.dataset.k, hold = b.dataset.hold;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); initAudio();
+      if (code === 'ShiftLeft') { const on = !b.classList.contains('lit'); b.classList.toggle('lit', on); key(on ? 'keydown' : 'keyup', code); return; }
+      b.classList.add('dn'); key('keydown', code); if (!hold) setTimeout(() => { key('keyup', code); b.classList.remove('dn'); }, 120); });
+    if (hold && code !== 'ShiftLeft') ['pointerup','pointercancel','pointerleave'].forEach(t => b.addEventListener(t, () => { if (b.classList.contains('dn')) { b.classList.remove('dn'); key('keyup', code); } }));
+  });
+  document.getElementById('tcPause').addEventListener('pointerdown', e => { e.preventDefault(); if (!paused && !menuOpen) { paused = true; overlay.classList.remove('hidden'); document.getElementById('play').textContent = 'RESUME'; } });
+  // stick -> WASD (also sends keydown on change, so train notches work)
+  const stick = document.getElementById('tcStick'), knob = document.getElementById('tcKnob');
+  let sid = null, ox = 0, oy = 0; const held = { KeyW: 0, KeyS: 0, KeyA: 0, KeyD: 0 };
+  function setDir(dx, dy) {
+    const want = { KeyW: dy < -0.35, KeyS: dy > 0.35, KeyA: dx < -0.35, KeyD: dx > 0.35 };
+    for (const k in want) if (want[k] !== !!held[k]) { held[k] = want[k]; key(want[k] ? 'keydown' : 'keyup', k); }
+  }
+  stick.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); sid = e.pointerId; const r = stick.getBoundingClientRect(); ox = r.left + r.width / 2; oy = r.top + r.height / 2; try { stick.setPointerCapture(e.pointerId); } catch (err) {} move(e); });
+  function move(e) { if (e.pointerId !== sid) return; let dx = e.clientX - ox, dy = e.clientY - oy; const d = Math.hypot(dx, dy), m = 55; if (d > m) { dx *= m / d; dy *= m / d; } knob.style.transform = `translate(${dx}px,${dy}px)`; setDir(dx / m, dy / m); }
+  stick.addEventListener('pointermove', move);
+  const stickEnd = e => { if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; setDir(0, 0); };
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t => stick.addEventListener(t, stickEnd));
+  // look: drag on the right side of the screen
+  const look = document.getElementById('tcLook'); let lid = null, lx = 0, ly = 0;
+  look.addEventListener('pointerdown', e => { if (paused || menuOpen) return; e.preventDefault(); lid = e.pointerId; lx = e.clientX; ly = e.clientY; try { look.setPointerCapture(e.pointerId); } catch (err) {} });
+  look.addEventListener('pointermove', e => { if (e.pointerId !== lid || paused || menuOpen) return;
+    const mx = (e.clientX - lx) * 1.6, my = (e.clientY - ly) * 1.6; lx = e.clientX; ly = e.clientY;
+    if (player.inTrain && trainCam === 'cab') { cabYaw -= mx * 0.0025; cabPitch = clamp(cabPitch - my * 0.002, -1.35, 1.35); return; }
+    camYaw -= mx * 0.0025; camPitch = clamp(camPitch + my * 0.002, -0.25, 1.2); lastMouse = time; });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t => look.addEventListener(t, e => { if (e.pointerId === lid) lid = null; }));
+  // show only while playing on a touch device
+  let touchSeen = coarse;
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch') touchSeen = true; }, true);
+  setInterval(() => { const on = touchSeen && !paused && !menuOpen; tc.classList.toggle('on', on); if (!on && sid !== null) stickEnd({ pointerId: sid }); }, 150);
+  // tell phone players how to play
+  if (coarse) { const p = document.getElementById('play'); if (p && /CLICK/.test(p.textContent)) p.textContent = 'TAP TO PLAY';
+    const ov = document.getElementById('overlay'); const n = document.createElement('p'); n.style.cssText = 'margin:10px 0 0;color:#ffd24f;font-weight:700';
+    n.textContent = 'Phone: left stick to walk or drive, drag on the right to look. Turn your phone sideways for a bigger view.'; (p ? p.parentNode : ov).insertBefore(n, p || null); }
+})();
 </script>
 
 </body></html>
