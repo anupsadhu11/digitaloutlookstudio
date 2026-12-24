@@ -339,3 +339,13 @@ footer a:hover{color:#fff}
 .btn-ghost-dark .wa-ico{color:var(--green)}
 .case .cta-row{gap:10px}
 .sh p.idea{flex:none}
+/* play page: card actions and share */
+.sh a.art{display:block}
+.sh-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.sh-actions .q{margin-top:0}
+.share-wa{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(37,211,102,.55);background:rgba(37,211,102,.1);color:#0f7a3b;font:600 13.5px/1 inherit;font-family:inherit;padding:8px 14px;border-radius:999px;cursor:pointer}
+.share-wa .wa-ico{width:16px;height:16px}
+.share-wa:hover{background:rgba(37,211,102,.2)}
+.btn-share{background:#fff;color:#0f7a3b;border:1px solid rgba(37,211,102,.6)}
+.btn-share .wa-ico{width:20px;height:20px}
+@media(min-width:901px){.shgrid-top{grid-template-columns:repeat(2,1fr)}.shgrid-top .sh .art{height:230px}}

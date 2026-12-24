@@ -86,3 +86,16 @@
 
   var yr=document.getElementById('yr'); if(yr) yr.textContent=new Date().getFullYear();
 })();
+
+/* ---- share a game: phone share sheet, else WhatsApp ---- */
+(function(){
+  document.querySelectorAll('[data-share]').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault();
+      var t=b.getAttribute('data-share'), title=b.getAttribute('data-share-title')||document.title;
+      var m=t.match(/https?:\/\/\S+/), url=m?m[0]:location.href, text=t.replace(url,'').trim();
+      if(navigator.share){ navigator.share({title:title,text:text,url:url}).catch(function(){}); return; }
+      window.open('https://api.whatsapp.com/send?text='+encodeURIComponent(t),'_blank','noopener');
+    });
+  });
+})();
