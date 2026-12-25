@@ -349,3 +349,5 @@ footer a:hover{color:#fff}
 .btn-share{background:#fff;color:#0f7a3b;border:1px solid rgba(37,211,102,.6)}
 .btn-share .wa-ico{width:20px;height:20px}
 @media(min-width:901px){.shgrid-top{grid-template-columns:repeat(2,1fr)}.shgrid-top .sh .art{height:230px}}
+
+@media(min-width:921px) and (max-width:1100px){.nav-links{gap:14px}.nav .brand small{letter-spacing:1px}}
