@@ -92,7 +92,7 @@ function tex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.
 const mat=(c,o={})=>new T3.MeshLambertMaterial({color:c,...o});
 let ST=scene,CURG='lane';const laneG=new T3.Group();scene.add(laneG);
 function mesh(g,m,x=0,y=0,z=0,p=ST,sh=1){const o=new T3.Mesh(g,m);o.position.set(x,y,z);o.castShadow=!!sh;o.receiveShadow=true;p.add(o);return o}
-const box=(w,h,d)=>new T3.BoxGeometry(w,h,d), cyl=(a,b,h,s=12)=>new T3.CylinderGeometry(a,b,h,s), sph=(r,s=16)=>new T3.SphereGeometry(r,s,Math.max(8,s*.7|0)), cap=(r,l)=>new T3.CapsuleGeometry(r,l,4,10);
+const box=(w,h,d)=>new T3.BoxGeometry(w,h,d), cyl=(a,b,h,s=12)=>new T3.CylinderGeometry(a,b,h,s), sph=(r,s=16)=>{s=Math.min(s,r<.03?6:r<.06?8:r<.13?10:r<.3?16:s>18?18:12);return new T3.SphereGeometry(r,s,Math.max(5,s*.65|0))}, cap=(r,l)=>new T3.CapsuleGeometry(r,l,r>.12?4:2,r>.12?12:8);
 
 // ---- sky
 const skyDay=tex(16,512,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#3f7fae');q.addColorStop(.42,'#8fb9c4');q.addColorStop(.66,'#ffd9a0');q.addColorStop(.8,'#ff9d5c');q.addColorStop(1,'#d8744a');g.fillStyle=q;g.fillRect(0,0,w,h)});
