@@ -36,7 +36,7 @@ body.bowl #say{left:12px;transform:none;max-width:min(calc(var(--w)*27),420px);t
 #gripTip{position:absolute;right:calc(100% - 26px);bottom:calc(14px + var(--sb));width:236px;background:rgba(42,20,16,.86);color:var(--cr);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.35}
 #gripTip button{pointer-events:auto;width:100%;margin-top:8px}
 #taunt{position:fixed;z-index:5;left:max(10px,var(--sl));top:calc(118px + var(--st));background:var(--red);color:#fff;box-shadow:0 4px 0 #6d0f08}
-body.cut #paceBox{display:none}#gripName,#tipText{display:none}body.cut #gripName,body.cut #tipText{display:block!important}
+body.cut #paceBox{display:none}#tipText{display:none}body.cut #tipText{display:block!important}
 #boss{left:50%;transform:translateX(-50%);top:calc(50px + var(--st));width:min(380px,calc(var(--w)*46));text-align:center;color:#fff;font-weight:800;font-size:18px;text-shadow:0 2px 3px #000}#boss div{height:16px;background:#2a1410;border:3px solid #fff4da;border-radius:7px;overflow:hidden}#boss i{display:block;height:100%;background:#c9281a;transition:width .3s}
 #runBtn{position:fixed;z-index:5;right:max(18px,var(--sr));bottom:max(22px,var(--sb));width:112px;height:112px;border-radius:50%;font-size:27px;font-weight:800;padding:0;touch-action:none}#runBtn.hit{animation:hit .12s}@keyframes hit{50%{transform:scale(.88)}}
 #runBox{left:50%;transform:translateX(-50%);bottom:calc(72px + var(--sb));width:min(420px,calc(var(--w)*58));background:rgba(42,20,16,.86);border-radius:10px;padding:6px 16px 10px;color:#fff4da;text-align:center;font-size:19px}.trk{position:relative;height:8px;border-radius:4px;background:#6b5040;margin:7px 9px}.trk i{position:absolute;top:-6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#ffc82e}.spd{height:6px;background:#0006;border-radius:3px;overflow:hidden}.spd i{display:block;height:100%;background:#7fe0c9}
@@ -126,7 +126,7 @@ function facadeTex(w,h,col,o={}){return tex(w*60|0,h*60|0,(g,W,H)=>{g.fillStyle=
    const sc=pick(['#24705c','#2f6b45','#1d5a68']);g.fillStyle=sc;const op=Math.random()<.5;for(const s of[-1,1]){const sx=op?(s<0?x-ww/2-22:x+ww/2):(s<0?x-ww/2:x+1),sw=op?22:ww/2-1;g.fillStyle=sc;g.fillRect(sx,ty,sw,hh);g.fillStyle='rgba(0,0,0,.28)';for(let k=4;k<hh;k+=7)g.fillRect(sx+3,ty+k,sw-6,2)}}}
  o.extra&&o.extra(g,W,H)})}
 function house(side,z0,z1,h,col,o={}){const w=z0-z1,m=[],side_=mat(col),y0=o.y0||0;o.win=(u,py)=>WINS.push({g:CURG,side,x:o.x||7,z:side<0?z0-u*w:z1+u*w,y:h-py/60+y0});const f=new T3.MeshLambertMaterial({map:facadeTex(w,h,col,o)});
- for(let i=0;i<6;i++)m.push(side_);m[side>0?1:0]=f;const x=side*(o.x||7);const b=mesh(box(6,h,w),m,x+side*3,h/2+y0,(z0+z1)/2,ST,0);
+ const x=side*(o.x||7);const b=mesh(box(6,h,w),side_,x+side*3.02,h/2+y0,(z0+z1)/2,ST,0);const fr=mesh(new T3.PlaneGeometry(w,h),f,x,h/2+y0,(z0+z1)/2,ST,0);fr.rotation.y=-side*Math.PI/2;
  mesh(box(6.3,.25,w+.1),mat('#f0d9ae'),x+side*3,h+.1+y0,(z0+z1)/2,ST,0);
  if(!o.plain){const n=Math.max(1,w/4|0);for(let i=0;i<n;i++){const bz=z0-(i+.5)*w/n;if(o.noBalc&&o.noBalc(bz))continue;const by=3.15;mesh(box(.9,.12,2.2),mat('#efd8ae'),x-side*.45,by,bz);const rail=mat('#2b2a2c');mesh(box(.04,.05,2.2),rail,x-side*.88,by+.85,bz,ST,0);for(let k=0;k<9;k++)mesh(box(.025,.85,.025),rail,x-side*.88,by+.43,bz-1.05+k*.262,ST,0)}}
  HOUSES.push({g:CURG,side,z0,z1,h:h+y0,x:o.x||7});return b}
@@ -137,7 +137,7 @@ house(1,-3,-11,9.8,palette[1]);house(1,-11,-19,7,palette[5],{skip:kakWin,noBalc:
 // Kakima's window
 const kakGlass=mesh(new T3.PlaneGeometry(2.4,1.9),new T3.MeshBasicMaterial({map:tex(240,190,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#ffe9a8');q.addColorStop(1,'#ffb347');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#c23a5e';g.fillRect(0,0,44,h);g.fillRect(w-44,0,44,h);g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.moveTo(80,h);g.lineTo(140,0);g.lineTo(165,0);g.lineTo(105,h);g.fill();g.strokeStyle='#fffaf0';g.lineWidth=9;g.strokeRect(4,4,w-8,h-8);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.stroke()})}),6.95,3.3,-14.2,ST,0);kakGlass.rotation.y=-Math.PI/2;
 function sign(txt,sub,w,h,bg,fg,x,y,z,ry){const m=mesh(box(w,h,.06),mat('#fff',{map:tex(w*180|0,h*180|0,(g,W,H)=>{g.fillStyle=bg;g.fillRect(0,0,W,H);g.strokeStyle=fg;g.lineWidth=5;g.strokeRect(7,7,W-14,H-14);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';let s=H*(sub?.44:.6);g.font=`800 ${s}px "Baloo Da 2",sans-serif`;const mw=g.measureText(txt).width;if(mw>W-40)s*=(W-40)/mw;g.font=`800 ${s}px "Baloo Da 2",sans-serif`;g.fillText(txt,W/2,H*(sub?.38:.54));if(sub){let s2=H*.24;g.font=`700 ${s2}px "Baloo Da 2",sans-serif`;const m2=g.measureText(sub).width;if(m2>W-36)g.font=`700 ${s2*(W-36)/m2}px "Baloo Da 2",sans-serif`;g.fillText(sub,W/2,H*.76)}})}),x,y,z,ST,0);m.rotation.y=ry;return m}
-let haru,kaka,dog,cow,dida,tank,chaPos=V(-5.9,0,-7.6),cartPos=V(5.5,0,-20.5);
+let scProto,batProto,haru,kaka,dog,cow,dida,tank,chaPos=V(-5.9,0,-7.6),cartPos=V(5.5,0,-20.5);
 const crowdFolk=[];
 
 // ---- people
@@ -155,7 +155,7 @@ function person(o={}){const g=new T3.Group(),sk=mat(o.ghost?'#d8f4ff':o.skin||pi
  if(o.tuft){for(const q of[[.2,.12,.02,.085],[.17,.2,.02,.06],[-.2,.03,.03,.06],[-.09,.24,.05,.05]])mesh(sph(q[3],9),hr,q[0],q[1],q[2],head,0);const c=mesh(new T3.ConeGeometry(.06,.4,7),hr,.0,.42,.02,head);c.rotation.z=.25}if(o.beard){const b=mesh(sph(.15,12),hr,0,-.12,.075,head,0);b.scale.set(1,.75,.9)}if(o.curl)for(let i=0;i<7;i++)mesh(sph(.075,8),hr,Math.cos(i)*.12,.2+Math.sin(i*2)*.02,Math.sin(i)*.12-.03,head,0);if(o.cap){const c=mat(o.cap);mesh(cyl(.2,.215,.13,18),c,0,.17,-.01,head);const b=mesh(cyl(.17,.17,.02,16),c,0,.115,.16,head);b.scale.z=.8;if(o.name==='Police')mesh(cyl(.25,.2,.06,18),c,0,.25,-.01,head)}
  if(o.tash){const t=mesh(cap(.022,.13),hr,0,-.045,.197,head,0);t.rotation.z=Math.PI/2}
  if(o.glasses){const f=mat('#1a1a1a');for(const s of[-1,1])mesh(new T3.TorusGeometry(.058,.009,6,16),f,s*.075,.05,.19,head,0)}
- const limb=(x,y,r,l1,l2,m1,m2,foot)=>{const a=new T3.Group();a.position.set(x,y,0);body.add(a);mesh(cap(r,l1),m1,0,-l1/2,0,a);const b=new T3.Group();b.position.y=-l1-r*.3;a.add(b);mesh(cap(r*.86,l2),m2,0,-l2/2,0,b);if(foot){const f=mesh(box(.1,.07,.24),mat('#3b2a55'),0,-l2-.09,.05,b)}else mesh(sph(r*1.35,10),sk,0,-l2-.05,0,b);a.low=b;return a};
+ const limb=(x,y,r,l1,l2,m1,m2,foot)=>{const a=new T3.Group();a.position.set(x,y,0);body.add(a);mesh(cap(r,l1),m1,0,-l1/2,0,a);const b=new T3.Group();b.position.y=-l1-r*.3;a.add(b);mesh(cap(r*.86,l2),m2,0,-l2/2,0,b);if(foot){const f=mesh(box(.1,.07,.24),mat('#3b2a55'),0,-l2-.09,.05,b)}else mesh(sph(r*1.35,10),sk,0,-l2-.05,0,b);b.traverse(q=>{if(q.isMesh)q.castShadow=false});a.low=b;return a};
  const aL=limb(-.265,1.36,.058,.24,.22,sh,sk),aR=limb(.265,1.36,.058,.24,.22,sh,sk),lL=limb(-.105,.82,.082,.31,.3,pt,o.lungi?sk:pt,1),lR=limb(.105,.82,.082,.31,.3,pt,o.lungi?sk:pt,1);
  aL.rotation.z=-.14;aR.rotation.z=.14;
  if(o.lungi){const l=mesh(cyl(.2,.27,.55,14),mat('#fff',{map:tex(64,64,(q)=>{q.fillStyle=o.lungi;q.fillRect(0,0,64,64);q.strokeStyle='rgba(255,255,255,.65)';q.lineWidth=3;for(let i=0;i<64;i+=16){q.strokeRect(i,-4,16,80);q.strokeRect(-4,i,80,16)}},[3,2])}),0,.62,0,body);l.castShadow=true}
@@ -181,15 +181,15 @@ function pose(p,dt,t){p.phase+=dt;if(p.still){p.y0??=p.position.y;p.position.y=p
   else{set(p.aL,rd?-.9:s(p.phase*1.7)*.05,-.14,rd?-.5:-.1);set(p.aR,rd?-.9:-s(p.phase*1.7)*.05,.14,rd?-.5:-.1)}}}
 const NAMES=['Bapi','Tutu','Ghoton','Montu','Laltu','Poltu'];
 const SPOTS=[[-.2,-16],[4,-9],[-3.9,-13.5],[1.8,-26],[-4.3,-25],[5,-3.6]];
-function trash(p){if(!p)return;scene.remove(p);p.traverse(o=>{if(o.isMesh){o.geometry.dispose();const t=o.material.map;if(t&&!t.keep)t.dispose()}})}
+function trash(p){if(!p)return;scene.remove(p);p.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.isMesh){o.geometry.dispose();const t=o.material.map;if(t&&!t.keep)t.dispose()}})}
 let team=[];
 function makeTeam(o,mine){team.forEach(trash);const T=SAVE.team,tx=mine?jerseyTex(T):o.ghost?null:oppTex(o);team=NAMES.map((n,i)=>{const pl=PL()[i],p=mine?person(face(pl,{tex:tx,shirt:T.c[0],name:pl.n})):person({tex:tx,shirt:o.shirt,ghost:o.ghost,name:o.ghost?'Bhoot '+n:n,pants:i%2?'#e9e2d2':'#40454f',tash:i===2||i===4,fat:i===2?.24:0,lungi:!o.ghost&&i===4?'#2e6f8e':0,glasses:i===3,hair:i===5?'#5a2f1a':0});p.pw=mine?pl.pw:'';p.pl=mine?pl:null;const q=mine&&i?T.spots[i-1]:SPOTS[i];p.home.set(q[0]*(i?SPX:1),0,q[1]*(i?SPZ:1));p.position.copy(p.home);p.lookAt(0,0,0);bake(p);return p})}
 const batter=person({shirt:'#d8321f',name:'Batter'});batter.position.set(-.52,0,.1);batter.rotation.y=Math.PI-.7;batter.visible=false;
-const batterBat=new T3.Group();mesh(box(.11,.56,.045),mat('#e9bd78'),0,-.45,0,batterBat);mesh(cyl(.02,.02,.28),mat('#a3282a'),0,-.03,0,batterBat);batter.add(batterBat);batterBat.position.set(.05,.98,.42);
+const batterBat=new T3.Group();mesh(box(.11,.56,.045),mat('#e9bd78'),0,-.45,0,batterBat);mesh(cyl(.02,.02,.28),mat('#a3282a'),0,-.03,0,batterBat);batProto=batterBat.clone();batter.add(batterBat);batterBat.position.set(.05,.98,.42);
 
 // Haru Kaka's house: garden gap on the left between z=-12 and z=-20
 const haruG=new T3.Group();laneG.add(haruG);ST=haruG;
-{const zc=-16;mesh(box(5,6.4,8),[mat('#5b2333',{map:facadeTex(8,6.4,'#7d2b3b')}),mat('#7d2b3b'),mat('#4a1c28'),mat('#7d2b3b'),mat('#7d2b3b'),mat('#7d2b3b')],-13,3.2,zc,ST,0);
+{const zc=-16;mesh(box(5,6.4,8),mat('#7d2b3b'),-13.02,3.2,zc,ST,0);mesh(new T3.PlaneGeometry(8,6.4),mat('#5b2333',{map:facadeTex(8,6.4,'#7d2b3b')}),-10.5,3.2,zc,ST,0).rotation.y=Math.PI/2;
  const w=mat('#b03a34');mesh(box(.28,1.25,2.9),w,-7.05,.62,-13.5);mesh(box(.28,1.25,2.9),w,-7.05,.62,-18.5);
  for(const z of[-14.9,-17.1])mesh(box(.42,2.3,.42),mat('#efd8ae'),-7.05,1.15,z);
  const iron=mat('#1d1c20');for(let i=0;i<8;i++)mesh(box(.04,1.7,.04),iron,-7.05,.9,-15.25-i*.22,ST,0);
@@ -198,7 +198,7 @@ const haruG=new T3.Group();laneG.add(haruG);ST=haruG;
  const tr=mesh(cyl(.14,.2,3.4),mat('#6d4b33'),-9.4,1.7,-18.6);for(let i=0;i<7;i++)mesh(sph(rnd(.6,1),10),mat(pick(['#4b7d32','#3b6a2b','#5f9140'])),-9.4+rnd(-.9,.9),3.6+rnd(-.4,.9),-18.6+rnd(-.9,.9));
  for(let i=0;i<9;i++)mesh(sph(.11,8),mat('#ffb52e'),-9.4+rnd(-1.1,1.1),3.1+rnd(0,.9),-18+rnd(-1.4,.4));
  haru=person({shirt:'#fbf7ec',lungi:'#7a2f8a',bald:1,tash:1,angry:1,hair:'#e9e4da',fat:.3,name:'Haru Kaka',scale:1.08});haru.position.set(-8.6,0,-16);haru.lookAt(0,0,-6);
- const sc=new T3.Group();for(const s of[-1,1]){const b=mesh(box(.07,.75,.02),mat('#dfe7ea'),s*.1,.42,0,sc);b.rotation.z=-s*.25;mesh(new T3.TorusGeometry(.1,.028,8,16),mat('#d8321f'),s*.13,-.08,0,sc)}haru.scissor=sc;sc.position.set(0,-.32,.1);sc.rotation.x=1.9;haru.aR.low.add(sc)}
+ const sc=new T3.Group();for(const s of[-1,1]){const b=mesh(box(.07,.75,.02),mat('#dfe7ea'),s*.1,.42,0,sc);b.rotation.z=-s*.25;mesh(new T3.TorusGeometry(.1,.028,8,16),mat('#d8321f'),s*.13,-.08,0,sc)}haru.scissor=sc;sc.position.set(0,-.32,.1);sc.rotation.x=1.9;haru.aR.low.add(sc);scProto=sc.clone()}
 sign('হারু কাকা','No ball! Finger will be cut!',2.7,1,'#fff6df','#b3200f',-7.0,3.15,-16,Math.PI/2.3);for(const z of[-14.9,-17.1])mesh(cyl(.04,.04,1.4),mat('#1d1c20'),-7.05,2.7,z);
 ST=laneG;
 // tea stall
@@ -268,7 +268,7 @@ function buildBat(b){batModel.clear();const m=mat,L=b.len;const grip=()=>mesh(cy
  if(b.id==='carrom'){mesh(box(b.w,L,.04),[0,0,0,0,1,1].map(i=>i?m('#fff',{map:tex(256,256,g=>{g.fillStyle='#e8c383';g.fillRect(0,0,256,256);g.strokeStyle='#2b1710';g.lineWidth=22;g.strokeRect(9,9,238,238);g.lineWidth=2;g.strokeRect(52,52,152,152);g.beginPath();g.arc(128,128,32,0,7);g.stroke();g.fillStyle='#d8321f';g.beginPath();g.arc(128,128,9,0,7);g.fill();g.fillStyle='#111';for(const a of[28,228])for(const c of[28,228]){g.beginPath();g.arc(a,c,11,0,7);g.fill()}})}):m('#2b1710')),0,0,0,batModel);grip()}
  if(b.id==='fan'){const f=mesh(box(b.w*.9,L,.018),m('#efe3c6'),0,0,0,batModel);mesh(box(b.w*.9,.05,.022),m('#c79a3a'),0,-L*.4,0,batModel);mesh(box(.05,.1,.05),m('#8f8f94'),0,L/2,0,batModel);grip()}}
 const meMat=new T3.MeshLambertMaterial({color:'#2f7bd0',transparent:true,opacity:.42,depthWrite:false}),me=new T3.Group();scene.add(me);
-{const a=(g,x,y,z,s)=>{const o=mesh(g,meMat,x,y,z,me,0);if(s)o.scale.set(...s);return o};a(cap(.2,.36),0,1.14,0,[1.1,1,.8]);a(cap(.16,.08),0,.86,0,[1.2,1,.9]);a(cap(.09,.62),-.12,.42,.05);a(cap(.09,.62),.13,.42,-.05);me.head=a(sph(.19),0,1.64,0);me.guard=mesh(sph(.12),mat('#ffc82e'),0,.8,-.13,me,0);me.guard.scale.set(1,1.1,.6);me.guard.visible=false}
+{const a=(g,x,y,z,s)=>{const o=mesh(g,meMat,x,y,z,me,0);if(s)o.scale.set(...s);return o};a(cap(.2,.36),0,1.14,0,[1.1,1,.8]);a(cap(.16,.08),0,.86,0,[1.2,1,.9]);a(cap(.09,.62),-.12,.42,.05);a(cap(.09,.62),.13,.42,-.05);me.jn=me.children.slice();me.head=a(sph(.19),0,1.64,0);me.guard=mesh(sph(.12),mat('#ffc82e'),0,.8,-.13,me,0);me.guard.scale.set(1,1.1,.6);me.guard.visible=false}
 me.position.set(-.62,0,.12);
 const arms=[0,1].map(()=>mesh(cyl(.045,.05,1,10),mat('#a86f48'),0,0,0,ST,0));
 const gloves=[0,1].map(i=>{const g=new T3.Group();batG.add(g);g.f=[];mesh(sph(.062),mat('#a86f48'),0,0,.02,g);for(let k=0;k<4;k++){const f=mesh(cap(.015,.055),mat('#b97f55'),0,-.04+k*.027,-.032,g);f.rotation.z=Math.PI/2;g.f.push(f)}return g});
@@ -278,12 +278,22 @@ function mood(n){night=n;const dm=GD.dim||1;scene.background=n?skyNight:skyNow;s
 // ---- fewer draw calls for phones: join plain-coloured pieces that move together
 function join(list,parent){const P=[],N=[],C=[],I=[];let off=0,sh=false;const v=V(0,0,0),nm=new T3.Matrix3();for(const m of list){m.updateMatrix();nm.getNormalMatrix(m.matrix);const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,c=m.material.color;sh=sh||m.castShadow;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b)}const ix=g.index;for(let i=0,k=ix?ix.count:p.count;i<k;i++)I.push(off+(ix?ix.getX(i):i));off+=p.count;m.parent.remove(m)}
  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);const o=new T3.Mesh(g,joinMat);o.castShadow=sh;o.receiveShadow=true;parent.add(o);return o}
+function joinC(list,parent){const P=[],N=[],C=[],I=[];let off=0;for(const m of list){const g=m.geometry,p=g.attributes.position,n=g.attributes.normal,c=g.attributes.color,ix=g.index;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(c.getX(i),c.getY(i),c.getZ(i))}for(let i=0;i<ix.count;i++)I.push(off+ix.getX(i));off+=p.count}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(P,3));g.setAttribute('normal',new T3.Float32BufferAttribute(N,3));g.setAttribute('color',new T3.Float32BufferAttribute(C,3));g.setIndex(I);const o=new T3.Mesh(g,joinMat);o.receiveShadow=true;parent.add(o);return o}
 const joinMat=new T3.MeshLambertMaterial({vertexColors:true}),plain=m=>m.isMesh&&!m.children.length&&m.material.isMeshLambertMaterial&&!m.material.map&&!m.material.transparent&&m.material.emissive.getHex()===0&&m.material.side===T3.FrontSide;
-function bake(g){g.children.slice().forEach(c=>c.isGroup&&bake(c));const l=g.children.filter(plain);if(l.length>1)join(l,g)}
+function boneBake(root){const P=[],N=[],C=[],I=[],J=[],Wt=[],bones=[];let off=0;const v=V(0,0,0),nm=new T3.Matrix3();root.updateMatrixWorld(true);
+ const walk=g=>{const l=g.children.filter(plain);if(l.length){const b=bones.push(g)-1;for(const m of l){m.updateMatrix();nm.getNormalMatrix(m.matrix);const e=m.geometry,p=e.attributes.position,n=e.attributes.normal,c=m.material.color,ix=e.index;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrix);P.push(v.x,v.y,v.z);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);C.push(c.r,c.g,c.b);J.push(b,0,0,0);Wt.push(1,0,0,0)}for(let i=0;i<ix.count;i++)I.push(off+ix.getX(i));off+=p.count;g.remove(m)}}g.children.slice().forEach(k=>k.isGroup&&walk(k))};walk(root);if(!bones.length)return;
+ const e=new T3.BufferGeometry(),F=T3.Float32BufferAttribute;e.setAttribute('position',new F(P,3));e.setAttribute('normal',new F(N,3));e.setAttribute('color',new F(C,3));e.setAttribute('skinIndex',new T3.Uint16BufferAttribute(J,4));e.setAttribute('skinWeight',new F(Wt,4));e.setIndex(I);
+ const o=new T3.SkinnedMesh(e,joinMat),sk=new T3.Skeleton(bones,bones.map(()=>new T3.Matrix4()));const up=sk.update.bind(sk);sk.update=()=>{up();bones.forEach((b,i)=>{if(!b.visible)sk.boneMatrices.fill(0,i*16,i*16+16)})};root.add(o);o.bind(sk,new T3.Matrix4());o.frustumCulled=false;o.castShadow=o.receiveShadow=true;root.skin=o}
+function bake(g){if(g.head||g.legs)return boneBake(g);g.children.slice().forEach(c=>c.isGroup&&bake(c));const l=g.children.filter(plain);if(l.length>1)join(l,g)}
 const flatP=p=>{const all=[];p.updateMatrixWorld(true);const inv=p.matrixWorld.clone().invert();p.traverse(m=>{if(plain(m))all.push(m)});all.forEach(m=>{const w=inv.clone().multiply(m.matrixWorld);p.add(m);w.decompose(m.position,m.quaternion,m.scale)});join(all,p).castShadow=false;p.still=1};
-crowdFolk.forEach(flatP);[dida,haru,batter,dog,cow,tank].forEach(bake);{const keep=new Set([ballM,...arms]);keep;for(const g of[laneG,haruG])join(g.children.filter(plain),g).castShadow=true}
+crowdFolk.forEach(flatP);[dida,haru,batter,dog,cow,tank].forEach(bake);join(wk2.children.filter(plain),wk2);{const keep=new Set([ballM,...arms]);keep;for(const g of[laneG,haruG])join(g.children.filter(plain),g).castShadow=true}
 
 for(const g of[laneG,haruG])g.traverse(o=>{if(o!==tank){o.updateMatrix();o.matrixAutoUpdate=false}});
+
+{const keepC=crowdFolk.slice();crowdFolk.length=0;for(let k=0;k<3;k++){const ms=[];keepC.forEach((p,i)=>{if(i%3!==k)return;p.updateMatrixWorld(true);const m=p.children.find(q=>q.isMesh&&q.geometry.attributes.color);if(!m)return;const c=new T3.Mesh(m.geometry.clone().applyMatrix4(m.matrixWorld),joinMat);ms.push(c)});const g=new T3.Group();scene.add(g);joinC(ms,g);g.still=1;g.state='idle';g.phase=k*1.7;crowdFolk.push(g)}keepC.forEach(p=>scene.remove(p));
+ const lit=bulbs.filter(b=>!b.cloth),cl=bulbs.filter(b=>b.cloth);bulbs.length=0;const A=new T3.Group(),C=new T3.Group();scene.add(A,C);const one=(l,g,m)=>{l.forEach(o=>{o.updateMatrixWorld(true);o.applied=o.matrixWorld.clone();o.removeFromParent();o.matrix.copy(o.applied);o.matrix.decompose(o.position,o.quaternion,o.scale)});l.forEach(o=>g.add(o));const j=join(l,g);j.material=m;j.castShadow=false};one(lit,A,new T3.MeshBasicMaterial({vertexColors:true}));one(cl,C,new T3.MeshLambertMaterial({vertexColors:true,side:T3.DoubleSide}));C.cloth=1;bulbs.push(A,C)}
+
+{const j=join(me.jn,me);meMat.vertexColors=false;j.material=meMat;j.castShadow=false}
 
 </script>
 <script type="text/x-game">
@@ -534,7 +544,7 @@ function haruBody(o={}){const p=person({...face(G.hk&&G.hkFace||SAVE.team.pl[0],
 function potOn(p){p.head.visible=false;const g=new T3.Group();g.position.set(0,1.6,0);const m=mesh(sph(.23,18),mat('#b4643c'),0,.02,0,g);m.scale.y=.9;mesh(cyl(.13,.15,.08,16),mat('#9a5230'),0,.22,0,g);for(const s of[-1,1]){mesh(sph(.045,8),mat('#fff'),s*.08,.05,.2,g);mesh(sph(.022,8),mat('#111'),s*.08,.05,.24,g)}mesh(box(.12,.02,.02),mat('#fff'),0,-.08,.21,g);p.body.add(g);return g}
 // ---- running between the wickets
 const R={ok:0,run:0,u:0,v:0,n:0,dir:1,lock:0,got:0,thr:null,late:0};let tapN=0,RA=null,RB=null,rKey='';
-function miniBat(p){const b=batterBat.clone();b.position.set(.34,.95,.12);b.rotation.x=.5;p.body.add(b)}
+function miniBat(p){const b=batProto.clone();b.position.set(.34,.95,.12);b.rotation.x=.5;p.body.add(b)}
 function runners(){const k=G.mine.w+'|'+(G.hk||0)+'|'+(G.pot||0)+'|'+(G.op&&G.op.n);if(k===rKey&&RA)return;rKey=k;trash(RA);trash(RB);const J=jerseyTex(SAVE.team),mk=p=>p===HARUP?haruBody():person(face(p,{tex:J,shirt:SAVE.team.c[0],name:p.n}));RA=mk(cur());if(G.pot&&cur()!==HARUP)potOn(RA);const nx=PL()[Math.min(5,G.mine.w+1)];RB=G.hk&&cur()!==HARUP?haruBody():mk(nx);for(const p of[RA,RB]){miniBat(p);bake(p)}}
 function runReset(){Object.assign(R,{ok:0,run:0,u:0,v:0,n:0,dir:1,lock:0,got:0,thr:null,late:0});if(RA)RA.visible=false;if(RB){RB.visible=G.turn==='bat';RB.position.set(1.35,0,-15.3);RB.state='idle';RB.rotation.y=0}$('runBox').hidden=true}
 const runMax=()=>(8.4*(.76+.48*at(cur(),'f'))+(batPow()==='fast'?1:0))*(GD.wet?.72:1)*(G.sore>0?.82:1);
@@ -549,7 +559,7 @@ function runStep(dt){const bx=$('runBox'),bt=$('runBtn');bt.hidden=!(G.on&&(R.ok
    say('He missed the stumps!',1.6);S.bounce();if(R.run)R.late=1;else return finish({k:'runs',r:R.n,f:B.hold})}}
  if(bx.hidden)bx.hidden=false;$('runP').style.left=(R.run?(R.dir>0?R.u:1-R.u):R.dir>0?0:1)*100+'%';$('runS').style.width=clamp(R.v/9,0,1)*100+'%';$('runT').textContent=R.run?(R.thr?'THROW COMING!':R.late?'SAFE, KEEP GOING':'RUN!'):`${R.n} · press to run`}
 // ---- Haru Kaka's wife, doctor, ambulance
-const kaki=person({shirt:'#c9281a',saree:'#c9281a',hair:'#3a3433',bun:1,angry:1,fat:.24,name:'Haru Kakima',scale:1.05});kaki.scissor=haru.scissor.clone();kaki.aR.low.add(kaki.scissor);bake(kaki);kaki.visible=false;
+const kaki=person({shirt:'#c9281a',saree:'#c9281a',hair:'#3a3433',bun:1,angry:1,fat:.24,name:'Haru Kakima',scale:1.05});kaki.scissor=scProto.clone();kaki.aR.low.add(kaki.scissor);bake(kaki);kaki.visible=false;
 const doc=person({shirt:'#ffffff',pants:'#dfe8ea',glasses:1,tash:1,cap:'#7fc7b5',name:'Doctor'});bake(doc);doc.visible=false;
 let GU=haru;
 const amb=new T3.Group();scene.add(amb);amb.visible=false;{const w=mat('#fbfbf6'),t=mat('#fff',{map:tex(512,200,(g,W,H)=>{g.fillStyle='#fbfbf6';g.fillRect(0,0,W,H);g.fillStyle='#17695b';g.fillRect(0,130,W,26);g.font='800 62px "Baloo Da 2",sans-serif';g.textAlign='center';g.fillText('অ্যাম্বুলেন্স',W/2,72);g.font='800 34px "Baloo Da 2",sans-serif';g.fillText('PARA AMBULANCE',W/2,116)})});mesh(box(1.9,1.7,3.6),[t,t,w,w,w,w],0,1.35,-.4,amb);mesh(box(1.8,1,1.1),w,0,1,1.9,amb);mesh(box(1.6,.55,.06),mat('#26343f'),0,1.85,1.43,amb);for(const x of[-.95,.95])for(const z of[-1.5,1.7]){const q=mesh(cyl(.36,.36,.2,18),mat('#1a1a1c'),x,.36,z,amb);q.rotation.z=Math.PI/2}amb.L=[-1,1].map(s=>mesh(box(.4,.2,.3),new T3.MeshBasicMaterial({color:'#ff3b30'}),s*.45,2.32,.9,amb,0))}
@@ -579,12 +589,12 @@ const BOSS=[
  {boss:'haru',n:'Haru Kaka',bn:'হারু কাকা',hp:180,shirt:'#7a2f8a',c2:'#fbf7ec',pat:4,spd:[14.5,22],turn:2.6,skill:.72,trick:.85,g:'lane',hs:1.3,tr:'Final boss. Every trick ball, and he throws his scissors.'}];
 function bossIn(){const o=G.op,old=team[0];let p;if(o.boss==='giant')p=person({shirt:'#5b2a86',lungi:'#c9281a',tash:1,beard:1,angry:1,fat:.3,scale:2.5,skin:'#7a4a30'});
  else if(o.boss==='robot'){p=person({shirt:'#8d9ca6',pants:'#5d6a73',skin:'#aab8c0',bald:1,scale:1.35});const h=p.head;h.clear();mesh(box(.4,.36,.36),mat('#aab8c0'),0,.03,0,h);mesh(box(.32,.1,.03),mat('#101518'),0,.07,.18,h);for(const s of[-1,1])mesh(sph(.035,8),new T3.MeshBasicMaterial({color:'#ff3b30'}),s*.08,.07,.2,h,0);mesh(cyl(.01,.01,.2),mat('#5d6a73'),0,.3,0,h);mesh(sph(.035,8),new T3.MeshBasicMaterial({color:'#7fe0c9'}),0,.42,0,h,0);mesh(box(.2,.14,.05),new T3.MeshBasicMaterial({color:'#7fe0c9'}),0,1.2,.19,p.body,0)}
- else{p=person({shirt:'#fbf7ec',lungi:'#7a2f8a',bald:1,tash:1,angry:1,hair:'#e9e4da',fat:.3,scale:1.3});p.aR.low.add(haru.scissor.clone())}
+ else{p=person({shirt:'#fbf7ec',lungi:'#7a2f8a',bald:1,tash:1,angry:1,hair:'#e9e4da',fat:.3,scale:1.3});p.aR.low.add(scProto.clone())}
  bake(p);p.name=o.n;p.hs=o.hs;p.boss=1;p.pw='';p.home.copy(old.home);p.position.copy(old.home);p.lookAt(0,0,0);trash(old);team[0]=p}
 const bossPace=I=>{if(G.op.boss!=='robot')return 1;if(I.b%4===3){shout('OVERHEATED!','Slow ball. Hit it hard','#ff8a3c',1.2);burst(V(0,2.2,-16),40,['#6b6b70','#9a9aa0','#ff8a3c'],2,.14,2.5,-1);return .55}return 1};
 function bossHurt(r,n){const b=G.boss;let d=n*3;if(r.k==='headshot'&&r.f===team[0])d+=22;if(r.k==='boom')d+=8;if(d>0){b.hp=Math.max(0,b.hp-d);bossBar()}}
 function bossBar(){const e=$('boss');e.hidden=!(G.on&&G.boss);if(e.hidden)return;$('bossN').textContent=G.op.n+' · '+G.boss.hp;$('bossI').style.width=G.boss.hp/G.op.hp*100+'%'}
-const scMesh=haru.scissor.clone();scene.add(scMesh);scMesh.visible=false;scMesh.scale.setScalar(1.5);
+const scMesh=scProto.clone();scene.add(scMesh);scMesh.visible=false;scMesh.scale.setScalar(1.5);
 async function scissorThrow(){const b=team[0];b.position.copy(b.home);b.state='angry';shout('SCISSORS!','Block them with the bat','#ff6a4a',1.3);S.snip();await wait(1.1);b.state='throw';b.anim=.5;await wait(.45);throwBall(V(.3,2.3,-15.6),V(me.position.x+rnd(0,.5),1,-.02),16,{});B.mode='rev';B.sciss=1;const r=await play();B.sciss=0;scMesh.visible=false;if(r.k==='saved'){shout('BLOCKED!','The scissors bounce back','#7fe0c9',1.3);coins(5);G.boss.hp=Math.max(1,G.boss.hp-6);bossBar();await wait(1.2)}
  else{const l=[0,1,2,3,4].filter(i=>!H.cut[i]);S.snip();if(l.length){const i=pick(l);H.cut[i]=1;SAVE.cut=H.cut;save();shout('SNIP!',FN[i]+' finger is gone','#ff6a4a',1.7)}else{hurtMe(20);shout('SNIP!','No fingers left. −20 health','#ff6a4a',1.7)}hud();await wait(1.6)}readyBall()}
 async function bossFight(i){const o=BOSS[i];Object.assign(G,{on:true,nets:false,op:o,overs:3,wk:3,target:0,hp:100,mine:START(),theirs:START(),heads:0,sore:0,lastB:'',boss:{hp:o.hp},sup:0});resetHaru();$('home').classList.remove('on');setGround(o.g);G.turn='bat';hud();mood(o.boss==='haru'?1:0);camMode='bat';batter.visible=false;if(o.boss==='haru'){haru.visible=false;GU=kaki;kaki.visible=true;kaki.position.set(-6.15,0,-16);kaki.lookAt(0,0,-6)}
@@ -671,7 +681,7 @@ const ex=e=>rot?e.clientY:e.clientX,ey=e=>rot?innerWidth-e.clientX:e.clientY;
 const RC=el=>{const r=el.getBoundingClientRect();return rot?{left:r.top,top:innerWidth-r.right,width:r.height,height:r.width}:r};
 function resize(){rot=TOUCH&&innerHeight>innerWidth;W=rot?innerHeight:innerWidth;Hh=rot?innerWidth:innerHeight;port=Hh>W;const c=document.body.classList;c.toggle('rot',rot);c.toggle('port',port);c.toggle('short',Hh<=460);c.toggle('slim',W<=640);document.documentElement.style.setProperty('--w',W/100+'px');document.documentElement.style.setProperty('--h',Hh/100+'px');ren.setPixelRatio(Math.min(devicePixelRatio||1,quality));ren.setSize(W,Hh,false);cam.aspect=W/Hh;sizeHand()}
 // sharp first; only lowers itself if the phone cannot keep up, and remembers
-const LV=[[2,1536,2],[1.7,1024,2],[1.4,1024,3],[1.2,768,3],[1,512,4]];let lv=clamp(SAVE.lv||0,0,4),quality=LV[lv][0];
+const LV=[[2,1536,2],[1.7,1024,2],[1.4,1024,3],[1.2,768,3],[1,512,4]];let lv=clamp((SAVE.lv||0)-1,0,4),quality=LV[lv][0];
 function setLv(n){lv=clamp(n,0,4);quality=LV[lv][0];SAVE.lv=lv;save();if(sun.shadow.mapSize.x!==LV[lv][1]){sun.shadow.mapSize.set(LV[lv][1],LV[lv][1]);sun.shadow.map?.dispose();sun.shadow.map=null}resize()}
 function camStep(dt){let p,l,f,k=4;const bf=port?76:54;
  if(camMode==='cut'){p=CUT.p;l=CUT.l;f=CUT.f;k=6}
@@ -903,7 +913,7 @@ E2.addEventListener('pointerup',upH);E2.addEventListener('pointercancel',()=>{H.
 function paceUI(){const r=$('pace');r.value=SAVE.spd;const a=G.arm??100,m=a<30?70:115;if(SAVE.spd>m)SAVE.spd=m;r.max=m;r.value=SAVE.spd;$('paceT').textContent=`Pace ${SAVE.spd} km/h`;$('armI').style.width=a+'%'}
 $('pace').oninput=()=>{SAVE.spd=+$('pace').value;$('paceT').textContent=`Pace ${SAVE.spd} km/h`+(SAVE.spd>78?' · may go wide':'');save()};
 $('taunt').onclick=()=>{audio();if(!G.canT)return;S.click();if(G.turn==='bat'){G.tq=1;G.canT=0;hud()}else if(ready)ready({taunt:1})};
-function showGrip(){}
+function showGrip(){const q=readGrip();$('gripName').textContent=q.n+' · '+q.bn}
 async function bowlBall(again){const I=G.theirs,o=G.op;readyBall();camMode='bowl';me.visible=batG.visible=false;arms.forEach(a=>a.visible=false);team[0].visible=false;batter.visible=true;batter.ko=0;batter.body.rotation.x=0;batter.state='bat';batter.sw=0;$('handBox').classList.add('on');document.body.classList.add('bowl');sizeHand();showGrip();ring.visible=true;H.cut=SAVE.cut;paceUI();if(!again)await preBall();G.canT=!again;hud();aiming=true;
  const fl=await new Promise((r,j)=>{const k=token;ready=q=>{ready=null;k===token?r(q):j(QUIT)};G.cancel=()=>{ready=null;j(QUIT)}});G.cancel=null;aiming=false;if(fl.taunt){$('handBox').classList.remove('on');await doTaunt();camMode='bowl';$('handBox').classList.add('on');document.body.classList.add('bowl');return bowlBall(1)}G.canT=0;hud();const g=readGrip();$('handBox').classList.remove('on');document.body.classList.remove('bowl');
  if(g.id!=='palm'&&!SAVE.grips.includes(g.id)){SAVE.grips.push(g.id);coins(15);say(`New ball discovered: ${g.n}! ${SAVE.grips.length} of ${GRIPS.length-1}. +15 coins`,3)}
@@ -1012,8 +1022,8 @@ function step(rdt){if(slowT>0){slowT-=rdt;if(slowT<=0)slow=1}if(paused)return;co
  if(rain.visible)rain.position.y=-((clock*14)%2.2);partStep(dt);camStep(rdt);
  if($('handBox').classList.contains('on')){popStep(rdt);drawHand({hint:aiming&&!SAVE.seen,choose:!!choose,sc:H.sc,flick})}}
 let last=0,sd=1/60,fr=0,acc=0,nf=0,bad=0;
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(raw<=0||raw>.25){sd=1/60;return}const d=Math.min(.05,raw);sd+=(d-sd)*(Math.abs(d-sd)>.012?.6:.18);step(sd);ren.shadowMap.needsUpdate=fr++%LV[lv][2]===0;ren.render(scene,cam);
- if(fr>90&&!paused){acc+=raw;if(++nf===50){const ms=acc/nf*1000;acc=nf=0;bad=ms>19.5?bad+1:0;if(bad>=2&&lv<4){bad=0;fr=0;setLv(lv+1)}}}}
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(raw<=0||raw>.25){sd=1/60;acc=nf=bad=0;return}const d=Math.min(.05,raw);sd+=(d-sd)*(Math.abs(d-sd)>.012?.6:.18);step(sd);ren.shadowMap.needsUpdate=fr++%LV[lv][2]===0;ren.render(scene,cam);
+ if(fr>90&&!paused){acc+=raw;if(++nf===50){const ms=acc/nf*1000;acc=nf=0;bad=ms>19.5&&ms<70?bad+1:0;if(bad>=2&&lv<4){bad=0;fr=0;setLv(lv+1)}}}}
 window.androidBack=()=>{if($('sheet').classList.contains('on')){const b=document.querySelector('#sheet [data-v=x],#sheet [data-v=r]');if(b)b.click();return !!b||G.on}if(G.on){$('pause').click();return true}return false};window.androidPause=()=>{if(G.on&&!$('sheet').classList.contains('on'))$('pause').click();AC?.suspend?.()};window.androidResume=()=>AC?.resume?.();
 addEventListener('resize',resize);buildBat(BATS.find(b=>b.id===SAVE.bat)||BATS[0]);resize();goHome();snapCam();
 document.fonts?.ready.then(()=>{});
