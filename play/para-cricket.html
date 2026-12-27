@@ -393,7 +393,9 @@ const hc=document.getElementById('hand'),hx=hc.getContext('2d');
 let hS=1,hCx=0,hCy=0;
 function sizeHand(){const r=RC(hc),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;hBox=r;handSig='';hc.width=r.width*d;hc.height=r.height*d;hS=Math.min(r.width/3.5,r.height/4.05)*d;hCx=hc.width*.5;hCy=hc.height*.33+hS*.1;hc.d=d}
 const toHand=e=>{const r=hBox;return[((ex(e)-r.left)*hc.d-hCx)/hS,((ey(e)-r.top)*hc.d-hCy)/hS]};let hBox={left:0,top:0};
-function reachClamp(i,x,y){const [bx,by]=BASE[i];let dx=x-bx,dy=y-by,d=Math.hypot(dx,dy)||.01;const m=REACH[i];if(d>m){dx*=m/d;dy*=m/d}if(d<.45){dx*=.45/d;dy*=.45/d}return[bx+dx,Math.min(by+dy,2)]}
+function reachClamp(i,x,y){const [bx,by]=BASE[i];let dx=x-bx,dy=y-by,d=Math.hypot(dx,dy)||.01;const m=REACH[i];if(d>m){dx*=m/d;dy*=m/d}if(d<.45){dx*=.45/d;dy*=.45/d}return[clamp(bx+dx,-1.5,1.5),clamp(by+dy,-1.45,1.5)]}
+// pick up a finger by its tip, or anywhere along it when the touch is not on the ball (the ball itself is for the flick)
+function grab(x,y){let i=-1,b=.44;for(let k=0;k<5;k++){if(H.cut[k])continue;const d=Math.hypot(H.tips[k][0]-x,H.tips[k][1]-y);if(d<b){b=d;i=k}}return i>=0||Math.hypot(x,y)<1.02?i:nearTip(x,y,true)}
 function nearTip(x,y,all){let b=-1,bd=.36;for(let i=0;i<5;i++){if(H.cut[i])continue;let d=Math.hypot(H.tips[i][0]-x,H.tips[i][1]-y);if(all){const[bx,by]=BASE[i],[tx,ty]=H.tips[i];for(let k=0;k<=5;k++)d=Math.min(d,Math.hypot(lerp(bx,tx,k/5)-x,lerp(by,ty,k/5)-y))}if(d<bd){bd=d;b=i}}return b}
 
 // ---- what the fingers do to the ball. turn>0 moves to the bowler's right-hand batter's body (off spin).
@@ -906,8 +908,8 @@ async function batBall(){const I=G.mine;const r=await bowlAtMe();ring.visible=fa
 // ---- one ball while you bowl
 let aiming=false;const aim={x:0,z:-3.4};let ready=null,flick=[];
 function setAim(e){const q=planeAt(ex(e),ey(e),'y',.03);if(q.z>-15&&q.z<3){aim.x=clamp(q.x,-1.1,1.1);aim.z=clamp(q.z,-8,-.4)}}
-const E2=hc;E2.addEventListener('pointerdown',e=>{audio();E2.setPointerCapture(e.pointerId);const[x,y]=toHand(e);if(choose){const i=nearTip(x,y,true);if(i>=0)choose(i);return}if(!aiming)return;const i=nearTip(x,y);if(i>=0){H.drag=i;H.off=[H.tips[i][0]-x,H.tips[i][1]-y];S.click()}else{flick=[[x,y,performance.now()]];H.fl=1}});
-E2.addEventListener('pointermove',e=>{const[x,y]=toHand(e);if(H.drag>=0){H.tips[H.drag]=reachClamp(H.drag,x+H.off[0],y+H.off[1]);showGrip()}else if(H.fl){flick.push([x,y,performance.now()]);if(flick.length>30)flick.shift()}else{H.hover=nearTip(x,y,!!choose);E2.style.cursor=H.hover>=0?'grab':'default'}});
+const E2=hc;E2.addEventListener('pointerdown',e=>{audio();E2.setPointerCapture(e.pointerId);const[x,y]=toHand(e);if(choose){const i=nearTip(x,y,true);if(i>=0)choose(i);return}if(!aiming)return;const i=grab(x,y);if(i>=0){H.drag=i;H.off=[H.tips[i][0]-x,H.tips[i][1]-y];S.click()}else{flick=[[x,y,performance.now()]];H.fl=1}});
+E2.addEventListener('pointermove',e=>{const[x,y]=toHand(e);if(H.drag>=0){H.tips[H.drag]=reachClamp(H.drag,x+H.off[0],y+H.off[1]);showGrip()}else if(H.fl){flick.push([x,y,performance.now()]);if(flick.length>30)flick.shift()}else{H.hover=choose?nearTip(x,y,true):grab(x,y);E2.style.cursor=H.hover>=0?'grab':'default'}});
 const upH=()=>{if(H.drag>=0){H.drag=-1;showGrip();return}if(H.fl){H.fl=0;const a=flick,l=a[a.length-1],f=a.find(p=>l[2]-p[2]<160)||a[0],dt=Math.max(16,l[2]-f[2])/1000,vy=(f[1]-l[1])/dt,vx=(l[0]-f[0])/dt;flick=[];if(a[0][1]-l[1]>.45&&vy>1.2&&ready)ready({p:clamp(vy/11,.25,1.1),dx:clamp(vx/Math.max(vy,1),-.8,.8)});else if(aiming)say('Flick upwards on the ball to bowl. Drag a fingertip to change the grip.',2.6)}};
 E2.addEventListener('pointerup',upH);E2.addEventListener('pointercancel',()=>{H.drag=-1;H.fl=0;flick=[]});$('bowlBtn').onclick=()=>{audio();ready&&ready({p:.7,dx:0})};
 function paceUI(){const r=$('pace');r.value=SAVE.spd;const a=G.arm??100,m=a<30?70:115;if(SAVE.spd>m)SAVE.spd=m;r.max=m;r.value=SAVE.spd;$('paceT').textContent=`Pace ${SAVE.spd} km/h`;$('armI').style.width=a+'%'}
