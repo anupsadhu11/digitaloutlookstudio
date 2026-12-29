@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script defer src="/js/analytics.js"></script>
+<title>Para Football</title>
+<meta name="description" content="Free 3D five-a-side football in the Kolkata monsoon. Barefoot, in the mud: 15 kicks, dive anywhere as goalkeeper, and beat 10,000 teams. Plays in your browser, no download.">
+<link rel="canonical" href="https://digitaloutlookstudio.com/play/para-football">
+<link rel="icon" href="../img/android-games/football-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Digital Outlook Studio"><meta property="og:title" content="Para Football · Free 3D mud football"><meta property="og:description" content="Free 3D five-a-side football in the Kolkata monsoon. Barefoot, in the mud: 15 kicks, dive anywhere as goalkeeper, and beat 10,000 teams. Plays in your browser, no download."><meta property="og:url" content="https://digitaloutlookstudio.com/play/para-football"><meta property="og:image" content="https://digitaloutlookstudio.com/img/android-games/football-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f4648">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap">
+<style>
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--dk:#0f4648;--yl:#ffd02b;--cr:#fff4da;--ink:#1d1a14;--rd:#d63a22;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#33544f;color:var(--ink);font:500 17px/1.4 "Baloo Da 2","Noto Sans Bengali",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:700 18px/1.15 "Baloo Da 2","Noto Sans Bengali",system-ui,sans-serif;color:var(--ink);background:var(--yl);border:0;border-radius:10px;min-height:46px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #a5780c}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a5780c}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.b2{background:var(--cr);box-shadow:0 4px 0 #b89d6a}
+.hud{position:fixed;pointer-events:none;z-index:3}
+#board{left:max(10px,var(--sl));top:max(10px,var(--st));background:var(--dk);color:var(--cr);border:3px solid var(--yl);border-radius:8px;padding:4px 13px 7px;min-width:170px}
+#board b{font-size:32px;line-height:1.05;font-weight:800;color:#fff;display:block}#board span{font-size:14px;line-height:1.2;color:#ffe59a;display:block}
+#who{left:max(10px,var(--sl));top:calc(108px + var(--st));background:var(--yl);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3;border-radius:7px;padding:3px 11px}
+#map{right:max(10px,var(--sr));top:calc(62px + var(--st));width:80px;height:112px;border-radius:6px;border:2px solid var(--yl)}
+#tr{right:max(10px,var(--sr));top:max(10px,var(--st));display:flex;gap:6px;align-items:center;pointer-events:auto}
+#tr button{width:44px;min-height:44px;padding:0;background:#1d1a14bf;color:var(--cr);box-shadow:none;display:grid;place-items:center}#tr svg{width:22px;height:22px}
+#shout{left:0;right:0;top:17%;text-align:center;opacity:0}#shout.on{animation:pop var(--d,1.6s) both}
+#shout h2{margin:0;font-size:clamp(44px,10vw,104px);line-height:.95;font-weight:800;color:var(--c,#fff);-webkit-text-stroke:clamp(5px,1vw,10px) var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+#shout p{display:inline-block;margin:8px 12px 0;padding:3px 14px;background:var(--ink);color:#fff;font-size:clamp(16px,2.4vw,23px);font-weight:700;border-radius:8px}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.12)}20%{transform:scale(1)}84%{opacity:1}100%{opacity:0}}
+#tip{left:50%;transform:translateX(-50%);top:max(12px,var(--st));background:#1d1a14cc;color:var(--cr);border-radius:9px;padding:6px 14px;text-align:center;width:max-content;max-width:min(480px,calc(100vw - 430px));line-height:1.25;font-size:16px}
+#bar{left:0;right:0;bottom:max(8px,var(--sb));z-index:5;display:grid;justify-items:center;gap:5px}
+#kn{background:var(--dk);color:#fff;border-radius:8px;padding:2px 14px;font-weight:700;font-size:16px;text-align:center;max-width:92vw;line-height:1.3}#kn b{color:var(--yl)}
+#kicks{display:flex;gap:6px;max-width:min(96vw,1000px);overflow-x:auto;pointer-events:auto;touch-action:pan-x;scrollbar-width:none;padding:2px 8px 6px}#kicks::-webkit-scrollbar{display:none}
+#kicks button{flex:none;font-size:15px;min-height:44px;padding:6px 12px;background:var(--cr);box-shadow:0 3px 0 #b89d6a;border-radius:8px}#kicks .on{background:var(--yl);box-shadow:0 3px 0 #a5780c}
+#acts{position:fixed;z-index:5;right:max(14px,var(--sr));bottom:calc(104px + var(--sb));display:grid;gap:10px}
+#acts button{width:82px;height:82px;border-radius:50%;padding:0 4px;font-size:16px;touch-action:none}#acts button:disabled{opacity:.45}
+#pow{left:50%;transform:translateX(-50%);bottom:calc(104px + var(--sb));width:min(300px,60vw);height:18px;background:#1d1a14;border:3px solid var(--cr);border-radius:9px;overflow:hidden}#pow i{display:block;height:100%;width:100%;transform-origin:0 0;transform:scaleX(0);background:#5ed06a}#shout,#stick i,#pow i{will-change:transform}
+#stick{position:fixed;z-index:4;width:116px;height:116px;border-radius:50%;border:2px solid #ffffff70;background:#0003;pointer-events:none;left:max(26px,var(--sl));bottom:calc(112px + var(--sb))}#stick i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#fff4dab0}
+#mudS{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s}
+#home{position:fixed;inset:0;z-index:8;color:#fff;padding:max(16px,var(--st)) max(22px,var(--sr)) max(16px,var(--sb)) max(28px,var(--sl));display:grid;align-content:center;justify-items:start;background:linear-gradient(90deg,#0c3a3cf2,#0c3a3cd0 34%,#0c3a3c00 64%)}
+#home h1{margin:0;font-weight:800;line-height:.86;font-size:clamp(50px,13vh,108px);color:var(--yl);max-width:7ch}#home .bn{font-size:clamp(21px,4.4vh,34px);font-weight:700;line-height:1.1;margin:8px 0 6px}#home p{max-width:36ch;margin:0;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#go{font-size:24px;padding:13px 30px}
+#sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:16px;background:#0c2a2ba8}
+.card{width:min(720px,100%);background:var(--cr);border:5px solid var(--dk);border-radius:14px;padding:16px 22px 20px}.card h2{margin:0 0 6px;line-height:1.05;font-weight:800;color:var(--dk);font-size:32px}.card h3{margin:14px 0 4px;font-size:20px;line-height:1.1;color:var(--dk)}.card p{margin:4px 0 8px}
+.kl{display:grid;gap:6px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));font-size:16px;line-height:1.3}.kl b{color:var(--rd)}
+#tms{display:grid;gap:6px;margin-top:10px}.cols{display:flex;gap:8px;flex-wrap:wrap}.tm{display:flex;align-items:center;gap:12px;text-align:left;background:#ffe5ad;box-shadow:none;padding:6px 12px}.tm span{flex:1}.tm b{display:block;font-size:17px}.tm small{display:block;font-size:14px;font-weight:500;line-height:1.25}.tm i{flex:none;width:28px;height:28px;border-radius:6px;border:6px solid}.tm em{font-style:normal;font-size:14px}.tm.Next{background:var(--yl)}.tm.Beaten{background:#bfe3d0}.tm.Locked{color:#5f523c;background:#eadfc4}
+@media(max-height:480px){#home p{display:none}#home .b2{font-size:15px;padding:8px 12px;min-height:42px}#home .row{margin-top:9px;gap:8px}#go{font-size:20px;padding:10px 22px}#home h1{max-width:none;font-size:52px}#shout h2{font-size:56px}#board b{font-size:25px}#acts{bottom:72px;gap:6px}#acts button{width:62px;height:62px;font-size:14px}#map{width:62px;height:87px;top:calc(58px + var(--st))}#kn{font-size:14px}#stick{bottom:72px}#who{top:calc(92px + var(--st));font-size:13px}#pow{bottom:92px}#tip{font-size:14px;padding:4px 10px}}
+@media(max-width:700px){#tip{top:calc(116px + var(--st));max-width:92vw}#home{align-content:end;background:linear-gradient(0deg,#0c3a3cf5,#0c3a3cd8 46%,#0c3a3c00 80%)}}
+#load{position:fixed;inset:0;z-index:50;background:var(--dk);color:var(--yl);display:grid;place-content:center;justify-items:center;font-weight:800;text-align:center;transition:opacity .4s}#load b{font-size:46px;line-height:1}#load span{font-size:24px;color:var(--cr)}#load.off{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#shout.on{animation-name:fade}@keyframes fade{0%,100%{opacity:0}10%,85%{opacity:1}}}
+</style></head><body>
+<canvas id="view"></canvas>
+<svg id="mudS" viewBox="0 0 100 60" preserveAspectRatio="none"></svg>
+<div id="board" class="hud" hidden><span id="bT"></span><b id="bS"></b><span id="bC"></span></div>
+<div id="who" class="hud" hidden></div>
+<div id="tr" class="hud" hidden><button id="mute" aria-label="Sound on or off"></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+<canvas id="map" class="hud" width="100" height="140" hidden></canvas>
+<div id="tip" class="hud" hidden></div>
+<div id="shout" class="hud" aria-live="polite"><h2></h2><p></p></div>
+<div id="stick" hidden><i></i></div>
+<div id="pow" class="hud" hidden><i></i></div>
+<div id="acts" hidden><button id="dodge">Dodge</button><button id="pass" class="b2">Pass</button></div>
+<div id="bar" class="hud" hidden><div id="kn"></div><div id="kicks"></div></div>
+<div id="home" hidden><h1>Para Football</h1><div class="bn">পাড়া ফুটবল · বর্ষার কাপ</div><p>Five a side, barefoot, in the mud. Kick it anywhere. Dive anywhere. Mind the cow. 10,000 teams to beat.</p>
+<div class="row"><button id="go"></button><button class="b2" id="mT">All 10,000 teams</button></div><div class="row"><button class="b2" id="mA">Practise alone</button><button class="b2" id="mK">Practise kicks</button><button class="b2" id="mG">Practise goalkeeping</button><button class="b2" id="mE"></button><button class="b2" id="mH">How to play</button></div></div>
+<div id="sheet" hidden></div>
+<div id="load"><b>Para Football</b><span>পাড়া ফুটবল</span></div>
+<script src="three-0.160.min.js"></script>
+<script>
+{const F=document.fonts,go=()=>{const s=document.createElement('script');s.src='para-football.js?v=c77a5bf1';document.body.append(s)};
+let ok=0;try{const c=document.createElement('canvas');ok=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
+if(!ok)document.querySelector('#load span').textContent='This browser cannot show 3D graphics. Please open the game in Chrome.';
+else Promise.race([Promise.all(['700','800'].map(w=>F.load(w+' 20px "Baloo Da 2"','Aপা'))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(go)}
+</script></body></html>
