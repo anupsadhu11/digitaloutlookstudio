@@ -375,7 +375,7 @@ function rival(b,dt){const gap=b.s-me.s,want=b.t.sp*b.k*(M.mode==='cup'&&!me.fin
 const NBO=3000,KINDS=[
  ['Ilish','ইলিশ','Speed','Very high top speed'],['Rocket','রকেট','Quick start','Reaches full speed much sooner'],['Machhranga','মাছরাঙা','Sharp turn','Turns much faster'],
  ['Kumir','কুমির','Strong hull','Loses little speed when it hits something'],['Hati','হাতি','Heavy','Pushes other boats out of the way'],['Hansa','হাঁস','Light','Glides over water hyacinth and whirlpools'],
- ['Jhor','ঝড়','Big হেঁইয়ো','Stronger and longer burst of speed'],['Chumbok','চুম্বক','Magnet','Pulls garlands from far away'],['Joar','জোয়ার','Tide','The river pushes it more than twice as hard'],
+ ['Jhor','ঝড়','Big হেঁইয়ো','Stronger and longer burst of speed'],['Chumbok','চুম্বক','Magnet','Pulls garlands from far away'],['Joar','জোয়ার','Tide','The river pushes it much harder'],
  ['Aram','আরাম','Easy hand','Keeps its speed with fewer clicks'],['Lokkhi','লক্ষ্মী','Lucky','Every garland fills the meter more'],['Mayur','ময়ূর','All-rounder','A little of every ability']];
 const HEX=(h,s,l)=>'#'+new T.Color().setHSL((h%360)/360,s,l).getHexString();
 function boatOf(k){k=clamp(k|0,0,NBO-1);const kd=k%12,ti=k/12|0,q=Math.pow(k/(NBO-1),.6),a=.45+.55*q,m=kd===11?.28*a:0,on=i=>kd===i?a:m,K=KINDS[kd],nk=NICKS[(ti*37+kd*8)%100];
@@ -434,7 +434,9 @@ const netUp=()=>{hT=0;if(nst==='wait')say('l',{t:'?'})};
 const hello=()=>{hT=nowMs();say('l',{t:'h',q:nst==='wait'||nst==='join'?1:nst==='race'?2:0,n:myName,b:myB,z:mySz,c:room,w:Math.round(nowMs()-wT),m:pref,d:cdown()})};
 const cdown=()=>{if(nst!=='wait')return 0;const W=waiters();if(W[0].u!==ID||room||W.length<2)return 0;return Math.max(1,Math.ceil((12000-(nowMs()-lastJoin))/1000))};
 const myWait=()=>({u:ID,n:myName,b:myB,z:mySz,m:pref,st:wT});
-function waiters(){const n=nowMs(),W=[myWait()];for(const p of seen.values())if(p.q===1&&n-p.at<5200&&p.c===room&&(room||p.z===mySz)&&!(skip[p.u]>n))W.push(p);return W.sort((a,b)=>a.st-b.st||(a.u<b.u?-1:1))}
+function waiters(){const n=nowMs(),W=[myWait()];for(const p of seen.values())if(p.q===1&&n-p.at<5200&&p.c===room&&(room||p.z===mySz)&&!(skip[p.u]>n))W.push(p);W.sort((a,b)=>a.st-b.st||(a.u<b.u?-1:1));
+ // who came first is the host. A message takes time to arrive, so when several came together the smallest id decides, the same on every phone
+ const tie=W.filter(p=>p.st-W[0].st<900).reduce((a,b)=>b.u<a.u?b:a);return[tie,...W.filter(p=>p!==tie)]}
 const active=()=>{let k=0;const n=nowMs();for(const p of seen.values())if(n-p.at<22000)k++;return k};
 function lobby(o){const n=nowMs();if(o.t==='?'){if(n-hT>400)setTimeout(hello,Math.random()*250);return}
  if(o.t==='h'){const old=seen.get(o.u),q=num(o.q,0,2)|0,was_=old&&old.q===1&&n-old.at<5200;if(seen.size>500)seen.clear();const p={u:o.u,q,n:nameOk(o.n)||'Player',b:num(o.b,0,NBO-1)|0,z:num(o.z,1,6)|0,c:typeof o.c==='string'?o.c.slice(0,4):'',m:o.m===0||o.m===1?o.m:-1,at:n,d:num(o.d,0,30)|0,st:n-num(o.w,0,36e5)};if(was_&&Math.abs(old.st-p.st)<1500)p.st=Math.min(old.st,p.st);seen.set(o.u,p);if(q===1&&!was_&&p.c===room&&(room||p.z===mySz)&&nst==='wait'){lastJoin=n;S.gift(2)}return}

@@ -80,10 +80,10 @@ button:disabled{opacity:.55}
 <div class="row"><button id="go"></button><button id="mO">Play online</button></div><div class="row"><button class="b2" id="mB">My boats (3,000)</button><button class="b2" id="mT">10,000 crews</button><button class="b2" id="mA">Row alone</button><button class="b2" id="mH">How to play</button><button class="b2" id="mQ"></button><button class="b2" id="mL"></button></div></div>
 <div id="sheet" hidden></div>
 <div id="load"><b>Para Boat Rally</b><span>নৌকা বাইচ</span></div>
-<script src="para-boat-sky.js?v=1"></script>
+<script src="para-boat-sky.js?v=2"></script>
 <script src="three-0.160.min.js"></script>
 <script>
-{const F=document.fonts,go=()=>{const s=document.createElement('script');s.src='para-boat-rally.js?v=1';document.body.append(s)};
+{const F=document.fonts,go=()=>{const s=document.createElement('script');s.src='para-boat-rally.js?v=2';document.body.append(s)};
 let ok=0;try{const c=document.createElement('canvas');ok=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
 if(!ok)document.querySelector('#load span').textContent='This browser cannot show 3D graphics. Please open the game in Chrome.';
 else Promise.race([Promise.all(['700','800'].map(w=>F.load(w+' 20px "Baloo Da 2"','Aপা'))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(go)}
