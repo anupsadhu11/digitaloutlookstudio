@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><script defer src="/js/analytics.js"></script>
+<title>Para Boat Rally</title>
+<meta name="description" content="Free 3D nouka baich. Click or tap fast to row, steer anywhere, and race real players online from 1v1 to 6v6. 3,000 boats, 10,000 crews. Plays in your browser, no download.">
+<link rel="canonical" href="https://digitaloutlookstudio.com/play/para-boat-rally">
+<link rel="icon" href="../img/android-games/boat-icon.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Digital Outlook Studio"><meta property="og:title" content="Para Boat Rally · নৌকা বাইচ online"><meta property="og:description" content="Free 3D nouka baich. Click or tap fast to row, steer anywhere, and race real players online from 1v1 to 6v6. 3,000 boats, 10,000 crews. Plays in your browser, no download."><meta property="og:url" content="https://digitaloutlookstudio.com/play/para-boat-rally"><meta property="og:image" content="https://digitaloutlookstudio.com/img/android-games/boat-share.jpg">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f4a5c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;700;800&display=swap">
+<style>
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--dk:#0f4a5c;--yl:#ffc82e;--cr:#fff4da;--ink:#1d1a14;--rd:#d63a22;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7d9a6a;color:var(--ink);font:500 17px/1.4 "Baloo Da 2","Noto Sans Bengali",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+button{font:700 18px/1.15 "Baloo Da 2","Noto Sans Bengali",system-ui,sans-serif;color:var(--ink);background:var(--yl);border:0;border-radius:10px;min-height:46px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #a5780c}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #a5780c}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.b2{background:var(--cr);box-shadow:0 4px 0 #b89d6a}
+.hud{position:fixed;pointer-events:none;z-index:3}
+#board{left:max(10px,var(--sl));top:max(10px,var(--st));background:var(--dk);color:var(--cr);border:3px solid var(--yl);border-radius:8px;padding:4px 13px 7px;min-width:170px}
+#board b{font-size:32px;line-height:1.05;font-weight:800;color:#fff;display:block}#board span{font-size:14px;line-height:1.2;color:#ffe59a;display:block}
+#who{left:max(10px,var(--sl));top:calc(108px + var(--st));background:var(--yl);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3;border-radius:7px;padding:3px 11px}
+#tr{right:max(10px,var(--sr));top:max(10px,var(--st));display:flex;gap:6px;align-items:center;pointer-events:auto}
+#tr button{width:44px;min-height:44px;padding:0;background:#1d1a14bf;color:var(--cr);box-shadow:none;display:grid;place-items:center}#tr svg{width:22px;height:22px}
+#shout{left:0;right:0;top:17%;text-align:center;opacity:0}#shout.on{animation:pop var(--d,1.6s) both}
+#shout h2{margin:0;font-size:clamp(44px,10vw,104px);line-height:.95;font-weight:800;color:var(--c,#fff);-webkit-text-stroke:clamp(5px,1vw,10px) var(--ink);paint-order:stroke fill;transform:rotate(-3deg)}
+#shout p{display:inline-block;margin:8px 12px 0;padding:3px 14px;background:var(--ink);color:#fff;font-size:clamp(16px,2.4vw,23px);font-weight:700;border-radius:8px}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}12%{opacity:1;transform:scale(1.12)}20%{transform:scale(1)}84%{opacity:1}100%{opacity:0}}
+#tip{left:50%;transform:translateX(-50%);top:max(12px,var(--st));background:#1d1a14cc;color:var(--cr);border-radius:9px;padding:6px 14px;text-align:center;width:max-content;max-width:min(480px,calc(100vw - 430px));line-height:1.25;font-size:16px}
+#stick{position:fixed;z-index:4;width:116px;height:116px;border-radius:50%;border:2px solid #ffffff70;background:#0003;pointer-events:none;left:max(26px,var(--sl));bottom:calc(112px + var(--sb))}#stick i{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#fff4dab0}
+#home{position:fixed;inset:0;z-index:8;color:#fff;padding:max(16px,var(--st)) max(22px,var(--sr)) max(16px,var(--sb)) max(28px,var(--sl));display:grid;align-content:center;justify-items:start;background:linear-gradient(90deg,#0a3646f2,#0a3646d0 34%,#0a364600 64%)}
+#home h1{margin:0;font-weight:800;line-height:.86;font-size:clamp(50px,13vh,108px);color:var(--yl);max-width:7ch}#home .bn{font-size:clamp(21px,4.4vh,34px);font-weight:700;line-height:1.1;margin:8px 0 6px}#home p{max-width:34ch;margin:0;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#go{font-size:24px;padding:13px 30px}
+#sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto;touch-action:pan-y;padding:16px;background:#062430b0}
+.card{width:min(720px,100%);background:var(--cr);border:5px solid var(--dk);border-radius:14px;padding:16px 22px 20px}.card h2{margin:0 0 6px;line-height:1.05;font-weight:800;color:var(--dk);font-size:32px}.card h3{margin:14px 0 4px;font-size:20px;line-height:1.1;color:var(--dk)}.card p{margin:4px 0 8px}
+.kl{display:grid;gap:6px 18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));font-size:16px;line-height:1.3}.kl b{color:var(--rd)}
+#tms{display:grid;gap:6px;margin-top:10px}.cols{display:flex;gap:8px;flex-wrap:wrap}.tm{display:flex;align-items:center;gap:12px;text-align:left;background:#ffe5ad;box-shadow:none;padding:6px 12px}.tm span{flex:1}.tm b{display:block;font-size:17px}.tm small{display:block;font-size:14px;font-weight:500;line-height:1.25}.tm i{flex:none;width:28px;height:28px;border-radius:6px;border:6px solid}.tm em{font-style:normal;font-size:14px}.tm.Next{background:var(--yl)}.tm.Beaten{background:#bfe3d0}.tm.Locked{color:#5f523c;background:#eadfc4}
+@media(max-width:700px) and (orientation:portrait){#tip{top:calc(116px + var(--st));max-width:92vw}#home{align-content:end;background:linear-gradient(0deg,#0a3646f5,#0a3646d8 46%,#0a364600 80%)}}
+#load{position:fixed;inset:0;z-index:50;background:var(--dk);color:var(--yl);display:grid;place-content:center;justify-items:center;font-weight:800;text-align:center;transition:opacity .4s}#load b{font-size:46px;line-height:1}#load span{font-size:24px;color:var(--cr)}#load.off{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#shout.on{animation-name:fade}@keyframes fade{0%,100%{opacity:0}10%,85%{opacity:1}}}
+
+#vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 58%,#04161c5c 100%)}body[data-look="2"] #vig{background:radial-gradient(ellipse at 50% 48%,transparent 45%,#1c10068c 100%)}body[data-look="3"] #vig,body:not([data-look]) #vig{display:none}
+#home h1{max-width:none}#shout{top:12%}#shout h2{font-size:clamp(34px,6.4vw,76px);-webkit-text-stroke-width:clamp(5px,.8vw,8px)}#shout p{font-size:clamp(15px,1.8vw,20px)}
+#map{right:max(10px,var(--sr));top:calc(62px + var(--st));width:126px;height:76px;border-radius:6px;border:2px solid var(--yl)}
+#bar{left:50%;transform:translateX(-50%);bottom:max(14px,var(--sb));width:min(400px,42vw);text-align:center}#bar p{margin:0 0 4px;color:#fff;font-weight:700;font-size:16px;line-height:1.2;text-shadow:0 1px 3px #062430,0 0 2px #062430}
+#track{height:20px;background:#062430;border:3px solid var(--cr);border-radius:11px;overflow:hidden}#fill{height:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#ffc82e,#ff8412 55%,#e8321f);will-change:transform}
+#acts{position:fixed;z-index:5;right:max(14px,var(--sr));bottom:max(16px,var(--sb));width:226px;height:214px;pointer-events:none}#acts button{position:absolute;border-radius:50%;padding:0 4px;touch-action:none;pointer-events:auto;line-height:1.05}#acts small{display:block;font-size:13px;font-weight:500}
+#run{right:0;bottom:4px;width:126px;height:126px;font-size:28px;font-weight:800}#touch{right:134px;bottom:8px;width:84px;height:84px;font-size:17px}#kho{right:92px;bottom:122px;width:84px;height:84px;font-size:21px}#acts #touch:disabled{opacity:.45}#acts .rdy{background:#e8321f;color:#fff;box-shadow:0 4px 0 #0f4a5c;animation:bt .4s infinite alternate}@keyframes bt{to{transform:scale(1.1)}}
+#run.hit{animation:hit .13s}@keyframes hit{0%{transform:translateY(4px) scale(.95);box-shadow:0 0 0 #a5780c}100%{transform:none}}
+@media(max-height:480px){#home p{display:none}#home .b2{font-size:15px;padding:8px 12px;min-height:42px}#home .row{margin-top:9px;gap:8px}#go{font-size:20px;padding:10px 22px}#home h1{max-width:none;font-size:52px}#shout h2{font-size:42px}#board b{font-size:25px}#run{width:104px;height:104px;font-size:24px}#touch,#kho{width:68px;height:68px;font-size:15px}#acts{width:190px;height:178px}#bar{bottom:8px;width:min(260px,34vw)}#bar p{font-size:13px}#track{height:13px}#map{width:98px;height:59px;top:calc(58px + var(--st))}#stick{bottom:72px}#who{top:calc(92px + var(--st));font-size:13px}#tip{font-size:14px;padding:4px 10px}}
+@media(pointer:coarse){.k{display:none!important}}
+@media(max-height:480px){#shout{top:15%}#shout h2{font-size:32px!important}#shout p{font-size:14px;margin-top:2px;padding:1px 10px}#tip{max-width:calc(100vw - 372px);font-size:13px;padding:3px 9px}}
+@media(max-width:700px) and (orientation:portrait){#home h1{font-size:min(13vh,18vw)}#tip{top:calc(152px + var(--st))}#shout{top:29%}#bar{bottom:calc(244px + var(--sb));width:min(300px,64vw)}}
+
+#sheet .cols{margin:9px 0}.sz{background:#fff;color:var(--ink);border:2px solid var(--dk);box-shadow:none;min-width:58px;padding:6px 10px}.sz.on{background:var(--yl)}.big{font-size:21px}.sm{font-size:14px;opacity:.8}.pl.no{background:none;border-left-style:dashed;opacity:.75}.tms{display:flex;gap:8px;margin:4px 0}.tms b{flex:1;color:#fff;border-radius:8px;padding:5px 12px;font-size:20px;text-align:center}.res small{font-weight:400;opacity:.7}#fC{width:120px;font-size:24px;text-align:center;letter-spacing:4px}
+#mO{background:#2fb872;box-shadow:0 4px 0 #17703f;font-size:21px}.tm .ab{display:inline;font-size:14px;color:var(--rd)}.tm em{text-align:right;white-space:nowrap}select,input{font:700 16px/1.2 "Baloo Da 2","Noto Sans Bengali",system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--dk);border-radius:9px;min-height:44px;padding:6px 10px;user-select:text;-webkit-user-select:text}.pl{border-left:8px solid;background:#ffe5ad;border-radius:7px;padding:6px 12px;margin:6px 0;font-weight:700}.nm{display:block;margin-top:12px}#ol{font-size:20px;font-weight:700}
+button:disabled{opacity:.55}
+#view{cursor:crosshair}
+#map{width:80px;height:140px;border-radius:8px}
+#en{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(max(14px,var(--sb)) + 58px);width:min(300px,34vw);height:15px;background:#062430;border:2px solid var(--cr);border-radius:9px;overflow:hidden}#enf{height:100%;transform-origin:0 0;transform:scaleX(0);background:repeating-linear-gradient(90deg,transparent 0 calc(34% - 2px),#062430 calc(34% - 2px) 34%),linear-gradient(90deg,#ff8a12,#ffb52e)}
+#kho{font-size:20px}#touch{font-size:16px}
+.res{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px}.res li{display:flex;align-items:center;gap:10px;background:#ffe5ad;border-radius:8px;padding:5px 12px;line-height:1.25}.res li.you{background:var(--yl)}.res i{flex:none;width:22px;height:22px;border-radius:5px;border:5px solid}.res b{flex:1}.res span{font-variant-numeric:tabular-nums}
+@media(max-height:480px){#map{width:62px;height:108px}#en{bottom:46px;height:11px;width:min(220px,28vw)}.card{padding:10px 16px 14px}.card h2{font-size:25px}.res{gap:3px}.res li{padding:2px 10px;font-size:15px}.card p{margin:3px 0 5px;font-size:15px;line-height:1.3}#kho{font-size:16px!important}}
+@media(max-width:700px) and (orientation:portrait){#en{bottom:calc(300px + var(--sb))}}
+</style></head><body>
+<canvas id="view"></canvas><div id="vig"></div>
+<div id="board" class="hud" hidden><span id="bT"></span><b id="bS"></b><span id="bC"></span></div>
+<div id="who" class="hud" hidden></div>
+<div id="tr" class="hud" hidden><button id="mute" aria-label="Sound on or off"></button><button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></div>
+<canvas id="map" class="hud" width="96" height="168" hidden></canvas>
+<div id="tip" class="hud" hidden></div>
+<div id="shout" class="hud" aria-live="polite"><h2></h2><p></p></div>
+<div id="stick" hidden><i></i></div>
+<div id="bar" class="hud" hidden><p id="spd"></p><div id="track"><div id="fill"></div></div></div>
+<div id="en" class="hud" hidden><div id="enf"></div></div>
+<div id="acts" hidden><button id="kho" class="b2">হেঁইয়ো!<small class="k">right click</small></button><button id="touch" class="b2">Slow<small class="k">S or Down</small></button><button id="run">ROW<small class="k">click fast</small></button></div>
+<div id="home" hidden><h1>Para<br>Boat Rally</h1><div class="bn">নৌকা বাইচ</div><p>Click faster and ten men row faster. Steer anywhere on the river, dodge sandbars and ferries, collect garlands and shout হেঁইয়ো! 10,000 crews to beat.</p>
+<div class="row"><button id="go"></button><button id="mO">Play online</button></div><div class="row"><button class="b2" id="mB">My boats (3,000)</button><button class="b2" id="mT">10,000 crews</button><button class="b2" id="mA">Row alone</button><button class="b2" id="mH">How to play</button><button class="b2" id="mQ"></button><button class="b2" id="mL"></button></div></div>
+<div id="sheet" hidden></div>
+<div id="load"><b>Para Boat Rally</b><span>নৌকা বাইচ</span></div>
+<script src="para-boat-sky.js?v=1"></script>
+<script src="three-0.160.min.js"></script>
+<script>
+{const F=document.fonts,go=()=>{const s=document.createElement('script');s.src='para-boat-rally.js?v=1';document.body.append(s)};
+let ok=0;try{const c=document.createElement('canvas');ok=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}
+if(!ok)document.querySelector('#load span').textContent='This browser cannot show 3D graphics. Please open the game in Chrome.';
+else Promise.race([Promise.all(['700','800'].map(w=>F.load(w+' 20px "Baloo Da 2"','Aপা'))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(go)}
+</script></body></html>
